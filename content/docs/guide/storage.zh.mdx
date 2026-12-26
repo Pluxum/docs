@@ -1,0 +1,33 @@
+---
+title: 对象存储与 S3
+description: 配置本地磁盘或 S3 兼容对象存储，并了解对象键前缀规则。
+---
+
+对象存储由 `@pluxum/runtime` 中的 `RuntimeStorageManager` 统一管理。
+
+## 对象键布局
+
+- **当前规范（带前缀）**：`RuntimeStorageManager.forPlugin('attachments')` 会将所有新对象写入插件 ID 前缀下：
+  - `attachments/avatars/<userId>/<uuid>.<ext>`
+  - `attachments/attachments/<uuid>/<filename>`
+- **旧版兼容（无前缀）**：历史对象位于 `avatars/...` 与 `attachments/<uuid>/...`。启用 `legacyObjectCompat`（`attachments` 默认开启）后，`get`/`exists` 会先尝试带前缀的键，未命中时回退至主存储桶中的无前缀键；`delete` 在未设置 `readOnly` 时会同时删除两者。
+
+## 存储解析顺序
+
+`resolveRuntimeStorage()` 按以下优先级选择当前生效的存储后端：
+
+1. **`PLUXUM_STORAGE_S3_ENDPOINT`** — 显式 S3 环境变量（使用访问密钥、匿名存储桶，或回退至 `pluxum.secrets['storage']`）。
+2. **`PLUXUM_STORAGE_DIR`** — 显式本地目录；启用 `legacyObjectCompat` 时，会将已保存的 S3 存储桶作为回退挂载。
+3. **已保存配置** — `pluxum.config['storage']` 与 `pluxum.secrets['storage']`。
+4. **默认本地目录** — `<PLUXUM_DATA_DIR>/storage`。
+
+## 环境变量
+
+| 环境变量 | 说明 |
+| --- | --- |
+| `PLUXUM_STORAGE_S3_ENDPOINT` | 不含凭据的 `http(s)://` 存储桶地址（支持路径风格或虚拟主机风格）。 |
+| `PLUXUM_STORAGE_S3_ACCESS_KEY_ID`, `PLUXUM_STORAGE_S3_SECRET_ACCESS_KEY` | S3 密钥对（须同时设置；优先级高于 `pluxum.secrets`）。 |
+| `PLUXUM_STORAGE_S3_ANONYMOUS` | 设为 `true` / `1` 以访问匿名存储桶。 |
+| `PLUXUM_STORAGE_S3_REGION` | 区域（默认 `'auto'` 或沿用已保存存储桶的区域）。 |
+| `PLUXUM_STORAGE_S3_BUCKET_ID` | 从 `pluxum.config['storage']` 选择存储桶时覆盖 `attachments.bucketId`。 |
+| `PLUXUM_STORAGE_DIR` | 本地对象根目录（默认 `<PLUXUM_DATA_DIR>/storage`）。 |

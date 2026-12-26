@@ -8,28 +8,28 @@ Pluxum 是一款为自托管设计的开源论坛产品：内置功能与第三�
 <Cards>
   <Card
     title="自托管指南"
-    description="使用 Docker Compose 快速部署，配置存储、登录与安全清单，掌握备份与升级流程。"
+    description="使用 Docker Compose 部署 Pluxum，配置存储与登录，掌握升级与备份流程。"
     href="/zh/docs/guide"
   />
   <Card
     title="插件开发（SDK）"
-    description="基于 definePlugin 编写全栈插件：独立 PG Schema、Zod 配置表单、插槽、页面与可替换组件。"
+    description="基于 @pluxum/sdk 构建全栈插件：独立 PostgreSQL Schema、Zod 配置表单、UI 插槽与页面。"
     href="/zh/docs/plugins"
   />
   <Card
     title="参考手册"
-    description="查阅共享模块清单、多语言规范、CSS Design Tokens 与私有插件注册表搭建。"
+    description="查阅前端共享模块、多语言规范、Design Tokens 与私有注册表搭建。"
     href="/zh/docs/reference"
   />
   <Card
-    title="插件目录"
-    description="浏览 registry.pluxum.dev 收录的已审阅插件，查看能力声明与安装方式。"
+    title="模块目录"
+    description="浏览发布至 registry.pluxum.dev 的已审阅模块，查看能力声明与安装方式。"
     href="/zh/plugins"
   />
 </Cards>
 
 ## 核心特性
 
-- **单进程架构**：前台 React Router SSR、Hono API 与 `@pluxum/runtime` 运行在同一 Node（`>= 24`）进程中，依赖 PostgreSQL 19 与 Valkey。
-- **供应链安全**：站长确认前绝不执行插件代码，也不运行 `npm install` 生命周期脚本；支持 Sigstore provenance 验签与 Ed25519 签名安全召回清单。
+- **单进程架构**：React Router SSR、Hono API 与 `@pluxum/runtime` 运行在同一 Node（`>= 24`）进程中，搭配 PostgreSQL 19 与 Valkey。
+- **供应链安全**：服务器不执行 `npm install` 或生命周期脚本；管理员在启用前可审阅能力声明与 SQL，并由 Sigstore provenance 验签与 Ed25519 签名安全清单提供保障。
 - **许可证**：主程序、运行时与内置插件采用 **AGPL-3.0**；`@pluxum/domain`、`@pluxum/sdk`、`@pluxum/ui` 与插件模板采用 **MIT**。

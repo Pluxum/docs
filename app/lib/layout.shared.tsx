@@ -34,7 +34,7 @@ export function baseOptions(locale: Locale = 'en'): BaseLayoutProps {
         active: 'nested-url',
       },
       {
-        text: isZh ? '插件开发' : 'Plugins SDK',
+        text: isZh ? '模块开发' : 'Module SDK',
         url: localePath(locale, '/docs/plugins'),
         active: 'nested-url',
       },
@@ -44,7 +44,7 @@ export function baseOptions(locale: Locale = 'en'): BaseLayoutProps {
         active: 'nested-url',
       },
       {
-        text: isZh ? '插件目录' : 'Directory',
+        text: isZh ? '模块目录' : 'Module Catalog',
         url: localePath(locale, '/plugins'),
         active: 'nested-url',
       },
@@ -54,6 +54,17 @@ export function baseOptions(locale: Locale = 'en'): BaseLayoutProps {
         external: true,
       },
     ],
+    githubUrl: linksConfig.githubMain,
+  };
+}
+
+export function docsOptions(locale: Locale = 'en'): BaseLayoutProps {
+  return {
+    nav: {
+      title: <BrandLogo />,
+      url: localePath(locale, '/'),
+    },
+    links: [],
     githubUrl: linksConfig.githubMain,
   };
 }

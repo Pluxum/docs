@@ -1,0 +1,53 @@
+---
+title: 运行时上下文、配置与 Action
+description: 使用 this.ctx、Zod 4 后台表单、加密密钥、sudo 校验与 HTTP Action。
+---
+
+## 运行时上下文（`this.ctx`）
+
+| 属性 | 用途 |
+| --- | --- |
+| `log` | 结构化 pino 日志记录器（报错时自动脱敏 SQL 参数）。 |
+| `db` | 限定在 `plugin_<id>` 内的 Drizzle 句柄。在 `db.transaction` 内部必须通过 `tx` 执行查询。 |
+| `secrets` | 基于 X25519 JWE 的加密 KV 存储（`get`、`set`、`delete`）。 |
+| `storage` | 限定在 `<plugin id>/` 前缀下的对象存储。 |
+| `cache`、`rates`、`redis` | 缓存、滑动窗口限流器以及可选的 Valkey/Redis 客户端。 |
+| `http.fetch` | 内置 SSRF 防护与安全跨域重定向的出站 HTTP 客户端。 |
+| `jobs` | `memoryEvery`、持久化 `every`（pg-boss UTC cron，必须幂等）以及 `work` + `enqueue`。 |
+| `config` | 经校验的 Zod 4 / Standard Schema 配置对象。 |
+
+## 配置、密钥与 sudo
+
+通过 `.meta({ title, description, 'x-ui': ... })` 为管理后台表单附加提示：
+
+```ts
+import { z } from 'zod'
+
+export const ExampleConfig = z.object({
+  endpoint: z
+    .string()
+    .default('')
+    .meta({ title: 'API endpoint', 'x-ui': { widget: 'url', secretTarget: 'api-key' } }),
+  apiKey: z
+    .string()
+    .optional()
+    .meta({ title: 'API key', 'x-ui': { widget: 'password' } }),
+})
+```
+
+| `'x-ui'` 选项 | 行为 |
+| --- | --- |
+| `widget: 'password'` | 加密存储于 `pluxum.secrets`；仅可在 `/admin` 中写入或删除。 |
+| `secretTarget: '<key>'` | 将端点地址与密钥关联。修改端点时必须重新输入密钥（`422 SECRET_REENTRY_REQUIRED`）并通过新的 sudo 验证。 |
+| `moduleSwitch: true` | 将布尔字段绑定到模块顶层的启停开关。 |
+| `requires: ['<path>']` | 在管理表单中关联依赖的布尔开关（模块代码中仍需自行校验）。 |
+| `widget: 'boards'` | 板块选择器，将板块 slug 存为数组或逗号分隔字符串。 |
+| `sudo: true` | 仅在该字段变更时要求重新通过 sudo 验证。 |
+
+如果未注册 `this.ctx.onConfigChange`，配置更新会重启当前模块及其依赖方（启动失败时自动回滚）。使用 `this.ctx.onBeforeDisable(guard)` 可在满足条件时拒绝停用，并返回 `{ code, message }`（HTTP `409`）。
+
+## Action 与 HTTP 路由
+
+- **扩展 Action：** `this.api.registerExtAction({ extId, action, method, login, input, output, handle })`（`GET` 请求的输入参数绑定到查询字符串）。
+- **文件下载：** `this.api.registerExtFile({ extId, read })`。
+- **自定义路由：** 注入 `ingress` 并调用 `this.ctx.onDispose(this.ingress.mount(prefix, honoApp))`。

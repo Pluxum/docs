@@ -22,10 +22,10 @@ curl -fsSL https://raw.githubusercontent.com/Pluxum/pluxum/main/.env.example -o 
 | `PLUXUM_DOMAIN` | 是 | 论坛对外访问域名（须配置 HTTPS）。 |
 | `POSTGRES_PASSWORD` | 是 | PostgreSQL 随机密码（可用 `openssl rand -hex 24` 生成）。 |
 | `FORUM_ADMIN_SUBJECTS` | 否 | 逗号分隔的 OIDC `sub`，登录时自动授予管理员角色。 |
-| `PLUXUM_STORAGE_S3_*` | 否 | S3 兼容对象存储配置；留空则使用本地磁盘（`/data/storage`）。 |
+| `PLUXUM_STORAGE_S3_*` | 否 | S3 兼容对象存储配置；留空则使用本地磁盘（`/data/storage`）。详见[对象存储](/zh/docs/guide/storage)。 |
 | `PLUXUM_MARKET_URL` | 否 | 插件注册表地址，默认 `https://registry.pluxum.dev`，设为 `none` 可关闭。 |
-| `PLUXUM_PUBLIC_MARKET` | 否 | 设为 `true` 向访客开放只读 `/market` 目录页。 |
-| `PLUXUM_SAFETY_LIST_URL`, `PLUXUM_SAFETY_LIST_KEYS` | 否 | 覆盖或关闭签名安全清单。 |
+| `PLUXUM_PUBLIC_MARKET` | 否 | 设为 `true` 向所有访客开放只读 `/market` 模块目录页。 |
+| `PLUXUM_SAFETY_LIST_URL`, `PLUXUM_SAFETY_LIST_KEYS` | 否 | 覆盖或关闭签名安全清单。详见[插件安全](/zh/docs/guide/security)。 |
 
 ## 2. 启动服务
 
@@ -45,7 +45,7 @@ docker compose logs -f pluxum
 
 ## 3. 管理后台（`/admin`）
 
-管理后台位于 `https://<PLUXUM_DOMAIN>/admin`：
+管理后台位于 `https://<PLUXUM_DOMAIN>/admin`（需要 `admin.access` 权限）：
 
 - **站点与板块**（`/admin/site`、`/admin/boards/*`）：站名、副标题、品牌视觉、页脚与板块。
 - **用户与角色**（`/admin/users`、`/admin/roles/*`、`/admin/check`）：账号管理、角色权限与生效权限诊断。
@@ -74,4 +74,9 @@ docker compose exec -T postgres pg_dump -U pluxum pluxum > pluxum.sql
 docker compose pull && docker compose up -d
 ```
 
-可在 `.env` 中通过 `PLUXUM_VERSION` 锁定具体版本。
+`ghcr.io/pluxum/pluxum` 镜像标签说明：
+
+- `latest`、`<x.y.z>`（稳定版同时发布 `<x.y>`）：随 Release Tag 自动发布。
+- `edge`：从 `main` 分支手动触发构建。
+
+可在 `.env` 中通过 `PLUXUM_VERSION` 锁定具体版本，按计划升级。

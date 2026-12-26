@@ -1,6 +1,6 @@
 {
-  "title": "Plugins SDK",
-  "description": "Build, test, and publish Pluxum plugins",
+  "title": "Module SDK",
+  "description": "Build, test, and publish Pluxum modules",
   "root": true,
   "pages": ["index", "runtime", "database", "frontend", "testing", "publishing"]
 }

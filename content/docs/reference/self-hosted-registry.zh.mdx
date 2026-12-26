@@ -1,0 +1,29 @@
+---
+title: 自建插件注册表
+description: 部署你自己的静态模块目录与 Ed25519 签名安全清单。
+---
+
+官方注册表（[`Pluxum/registry`](https://github.com/Pluxum/registry)）完全基于静态文件构建——GitHub Actions 生成 `index.json`、`plugins/<id>.json` 与 `safety-list.jws`，并部署到 Cloudflare Workers Static Assets，无需任何后端服务器。
+
+## 搭建步骤
+
+1. Fork [`Pluxum/registry`](https://github.com/Pluxum/registry)。
+2. 为你的安全清单生成 Ed25519 签名密钥对：
+   ```sh
+   node scripts/safety-list-key.mjs <kid>
+   ```
+3. 将私钥写入 GitHub Actions Secrets，并将构建产物 `dist/` 部署到任意静态托管服务（Cloudflare Workers Static Assets、GitHub Pages、S3/R2 或 Caddy）。
+4. 在 `.env` 中将你的 Pluxum 实例指向自建注册表：
+   ```sh
+   PLUXUM_MARKET_URL=https://registry.example.com
+   PLUXUM_SAFETY_LIST_URL=https://registry.example.com/safety-list.jws
+   PLUXUM_SAFETY_LIST_KEYS=<kid>:<base64url-public-key>
+   ```
+
+## 提供的端点
+
+| 路径 | 说明 |
+| --- | --- |
+| `GET /index.json` | 完整模块目录索引（`format: 1`、`generatedAt`、`items`） |
+| `GET /plugins/<id>.json` | 模块详情、能力声明、版本列表、安全公告以及消毒后的 README HTML |
+| `GET /safety-list.jws` | Ed25519 签名安全清单（`application/jose`） |

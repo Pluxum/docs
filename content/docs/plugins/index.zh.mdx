@@ -1,20 +1,20 @@
 ---
-title: 编写第一个插件
-description: 了解插件包结构、manifest 约定与 definePlugin 基本写法。
+title: 编写第一个模块
+description: 了解模块包结构、manifest 约定与 definePlugin 基本写法。
 ---
 
-Pluxum 的内置插件与外部第三方插件使用完全相同的 `definePlugin` 模型和加载器。完整最小示例可参考官方示例仓 [`Pluxum/plugin-guestbook`](https://github.com/Pluxum/plugin-guestbook)（也可在 [插件目录](/zh/plugins/guestbook) 中查看详情）。
+Pluxum 的内置模块与外部 npm 模块使用完全相同的 `definePlugin` API 和加载器。若想查看涵盖数据表、Action、插槽、页面、样式与多语言的完整最小示例，可参考 [`Pluxum/plugin-guestbook`](https://github.com/Pluxum/plugin-guestbook)（也可在[模块目录](/zh/plugins/guestbook)中查看详情）。
 
 ## 目录结构
 
 | 文件 | 用途 |
 | --- | --- |
-| `package.json` | 包元数据、`exports`、`migrations` 与 `pluxum` manifest |
-| `tsconfig.json` | TypeScript 配置（包含 `./web` 时需开启 `jsx: "react-jsx"`） |
+| `package.json` | 包元数据、`exports`（开发态为 `./src/index.ts`，生产态为 `dist`）、`migrations` 与 `pluxum` manifest |
+| `tsconfig.json` | TypeScript 配置（包含 `./web` 时需设置 `jsx: "react-jsx"`） |
 | `tsdown.config.ts` | 打包服务端与可选的 `./web` 入口，排除宿主共享模块 |
-| `migrations/*.sql` | 限定在 `plugin_<id>` Schema 内的前向 PostgreSQL 迁移文件 |
+| `migrations/*.sql` | 限定在 `plugin_<id>` Schema 内的仅前向 PostgreSQL 迁移文件 |
 
-在 `package.json` 中声明 `pluxum` 字段：
+在 `package.json` 中声明模块 manifest：
 
 ```json
 {
@@ -26,7 +26,11 @@ Pluxum 的内置插件与外部第三方插件使用完全相同的 `definePlugi
 }
 ```
 
-## 定义插件类
+- `id`：小写连字符标识（`PLUGIN_ID_RE`）。保留 ID（`storage`、`plugin-safety`）会被拒绝。
+- `engine`：必填，对应 `@pluxum/sdk` 中 `PLUGIN_API_VERSION` 的 semver 版本范围。
+- `src/` 内的相对导入请显式保留文件扩展名（例如 `'./database.ts'`）。
+
+## 定义模块类
 
 ```ts
 import { definePlugin } from '@pluxum/sdk'
@@ -60,6 +64,7 @@ export default class BannerPlugin extends definePlugin({
 
 ## 核心约束
 
-- **服务注入与级联重启**：核心服务包括 `forum`、`auth`、`api`、`posts`；依赖方会随提供方启停自动级联重启。
-- **严禁跨插件内部导入**：禁止直接导入其他插件的内部文件或 `database.ts`，只走注入服务或 `/types`（由 `@pluxum/sdk/oxlint` 强制检查）。
-- **自动资源回收**：通过注入服务的 `register*` 或 `this.ctx.jobs` 注册的回调会在停用时自动释放，自定义句柄请用 `this.ctx.onDispose(...)` 注册。
+- **服务与依赖：** 核心服务包括 `forum`、`auth`、`api` 与 `posts`。可选依赖请使用 `optional: [...]`。当服务提供方重启或停止时，依赖模块会自动级联重启。
+- **公开 API：** `setup()` 只应返回普通对象，切勿返回 `this`。
+- **自动资源回收：** 通过注入服务调用 `register*` 返回的释放函数以及所有 `ctx.jobs` 都会在停用时自动清理。自定义资源请通过 `this.ctx.onDispose(...)` 注册。
+- **严格隔离：** 严禁导入其他模块的内部文件或 `database.ts`——只能通过注入服务以及根入口或 `/types` 导出进行交互（由 `@pluxum/sdk/oxlint` 强制检查）。

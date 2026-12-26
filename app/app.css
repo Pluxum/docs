@@ -3,14 +3,30 @@
 @import 'fumadocs-ui/css/preset.css';
 
 /*
- * Pluxum Design Tokens mapped onto Fumadocs UI:
- * Light mode -> Frost palette (#e7ecf2 / #f8fafc / #0e7490)
- * Dark mode  -> Nord palette  (#2e3440 / #3b4252 / #88c0d0)
+ * Pluxum Design System mapped onto Fumadocs UI:
+ * Light mode -> Frost palette (#e7ecf2 page, #dde4ec sunken, #f8fafc panel, #edf1f6 control, #cbd5e1 border, #0e7490 accent)
+ * Dark mode  -> Nord palette  (#2e3440 page, #272c36 sunken, #3b4252 panel, #434c5e control, #4c566a border, #88c0d0 accent)
+ * Geometry   -> Global 2px near-square corners across controls, surfaces, overlays, and code blocks.
  */
 @theme {
-  --color-fd-background: #f1f5f9;
+  /* Typography */
+  --font-sans: 'IBM Plex Sans', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Global 2px near-square radius scale */
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
+  --radius-4xl: 2px;
+
+  /* Frost (Light) Fumadocs color tokens */
+  --color-fd-background: #e7ecf2;
   --color-fd-foreground: #1b2535;
-  --color-fd-muted: #e7ecf2;
+  --color-fd-muted: #dde4ec;
   --color-fd-muted-foreground: #435169;
   --color-fd-popover: #f8fafc;
   --color-fd-popover-foreground: #1b2535;
@@ -19,7 +35,7 @@
   --color-fd-border: #cbd5e1;
   --color-fd-primary: #0e7490;
   --color-fd-primary-foreground: #f8fafc;
-  --color-fd-secondary: #e2e8f0;
+  --color-fd-secondary: #edf1f6;
   --color-fd-secondary-foreground: #1b2535;
   --color-fd-accent: #dde4ec;
   --color-fd-accent-foreground: #1b2535;
@@ -27,7 +43,33 @@
   --color-fd-overlay: rgb(15 23 42 / 0.32);
 }
 
+:root {
+  color-scheme: light;
+  --c-page: #e7ecf2;
+  --c-sunken: #dde4ec;
+  --c-panel: #f8fafc;
+  --c-control: #edf1f6;
+  --c-line: #cbd5e1;
+  --c-text-weak: #435169;
+  --c-text: #2f3c55;
+  --c-text-strong: #1b2535;
+  --c-text-faint: #5c697e;
+  --c-accent: #0e7490;
+}
+
 .dark {
+  color-scheme: dark;
+  --c-page: #2e3440;
+  --c-sunken: #272c36;
+  --c-panel: #3b4252;
+  --c-control: #434c5e;
+  --c-line: #4c566a;
+  --c-text-weak: #d8dee9;
+  --c-text: #e5e9f0;
+  --c-text-strong: #eceff4;
+  --c-text-faint: #aab1bd;
+  --c-accent: #88c0d0;
+
   --color-fd-background: #2e3440;
   --color-fd-foreground: #eceff4;
   --color-fd-muted: #272c36;
@@ -47,19 +89,78 @@
   --color-fd-overlay: rgb(20 23 30 / 0.6);
 }
 
+/* Sunken sidebar surface matching Pluxum's frame luminance step */
+#nd-sidebar {
+  --color-fd-card: #dde4ec;
+  --color-fd-muted: #d4dde7;
+  --color-fd-secondary: #edf1f6;
+  --color-fd-accent: #cfd9e4;
+  --color-fd-muted-foreground: #435169;
+}
+
 .dark #nd-sidebar {
+  --color-fd-card: #272c36;
   --color-fd-muted: #272c36;
   --color-fd-secondary: #3b4252;
+  --color-fd-accent: #434c5e;
   --color-fd-muted-foreground: #b8c2d1;
 }
 
-html {
-  scrollbar-gutter: stable;
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    text-autospace: normal;
+  }
+
+  :where(code, pre, kbd, samp, input, textarea, .font-mono) {
+    text-autospace: no-autospace;
+  }
+
+  :where(code, pre, kbd, samp) {
+    font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-fd-primary) 28%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-fd-ring);
+    outline-offset: 2px;
+  }
 }
 
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* Widen Docs layout container and article column on desktop screens */
+#nd-docs-layout {
+  --fd-layout-width: 1680px;
+}
+
+#nd-page {
+  max-width: 1080px;
+}
+
+#nd-page[data-full='true'] {
+  max-width: 1280px;
+}
+
+/* Crisp 2px corners for Fumadocs UI controls that hardcode rounded-full */
+[data-theme-toggle],
+[data-theme-toggle] > *,
+[data-search-full],
+[data-search-full] kbd,
+.fd-step::before {
+  border-radius: 2px;
 }
 
 /* Sanitized plugin README rendering inside /plugins/:id */
@@ -106,14 +207,14 @@ html > body[data-scroll-locked] {
 .pluxum-readme code {
   font-size: 0.85em;
   padding: 0.15rem 0.35rem;
-  border-radius: 0.35rem;
+  border-radius: 2px;
   background: var(--color-fd-muted);
   border: 1px solid var(--color-fd-border);
 }
 
 .pluxum-readme pre {
   padding: 0.9rem 1rem;
-  border-radius: 0.6rem;
+  border-radius: 2px;
   overflow-x: auto;
   background: var(--color-fd-muted);
   border: 1px solid var(--color-fd-border);

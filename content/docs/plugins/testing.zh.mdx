@@ -1,0 +1,30 @@
+---
+title: 测试与静态检查
+description: 使用 createTestRuntime 基于 PGlite 运行集成测试，并通过 Oxlint 强制执行模块隔离。
+---
+
+## 使用 `createTestRuntime` 进行集成测试
+
+`@pluxum/runtime/testing` 会启动内存 PGlite 数据库、临时对象存储与真实的 Hono HTTP 应用，无需依赖外部 Docker：
+
+```ts
+import { createTestRuntime } from '@pluxum/runtime/testing'
+
+const harness = await createTestRuntime()
+harness.register(ForumCorePlugin, { migrations: CORE_MIGRATIONS_DIR })
+harness.register(FakeAuth)
+harness.register(ForumApiPlugin)
+harness.register(GuestbookPlugin, { migrations: GUESTBOOK_MIGRATIONS_DIR })
+await harness.runtime.startAll()
+
+const response = await harness.request('/api/forum/ext/guestbook/list')
+await harness.close()
+```
+
+注意事项：
+- 若某个模块启动失败，`startAll()` 不会抛出异常——排查 `404` 时请检查 `getState(id)` 或 `getService()`。
+- 请在 Vitest 中使用 `runPluginMigrations` 显式测试你的 SQL 迁移。
+
+## 跨模块隔离（`@pluxum/sdk/oxlint`）
+
+Pluxum 提供了一套 Oxlint 规则集（`@pluxum/sdk/oxlint`），用于阻止模块导入其他模块的内部文件或 `database.ts`。跨模块边界仅允许引用根入口和 `/types` 导出。

@@ -1,0 +1,39 @@
+---
+title: 数据库与迁移
+description: 使用 Drizzle 定义隔离的 PostgreSQL Schema，并编写仅前向的 SQL 迁移。
+---
+
+每个模块都拥有独立的 PostgreSQL Schema（`plugin_<id>`）。模块只能读写自己的数据表；如需访问核心论坛数据，请通过注入的 `forum` 服务进行。
+
+## 定义数据表
+
+确保 `src/database.ts` 中不包含 `import.meta`，以便 `drizzle-kit` 稳定加载：
+
+```ts
+import { pluginSchema } from '@pluxum/sdk'
+import { text, timestamp, uuid } from 'drizzle-orm/pg-core'
+
+export const guestbookSchema = pluginSchema('guestbook')
+
+export const entries = guestbookSchema.table('entries', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  authorId: uuid('author_id').notNull(),
+  body: text('body').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const tables = { entries }
+```
+
+## 仅前向迁移
+
+- 基线 SQL 迁移（`migrations/0000_baseline.sql`）需以如下语句开头：
+  ```sql
+  CREATE SCHEMA IF NOT EXISTS "plugin_guestbook";
+  --> statement-breakpoint
+  ```
+- 语句之间使用 `--> statement-breakpoint` 分隔。
+- **切勿修改已发布的迁移文件**——任何变更都应新增编号递增的迁移文件。
+- **先扩展后收缩：** 确保上一版本模块仍能在新 Schema 上正常运行，以保证仅回滚代码时依然安全。
+- **卸载保留数据：** 卸载只会移除模块代码，原有的 Schema、配置与密钥都会完整保留。
+- **SQL 安全审核：** 在安装与目录审核过程中，Pluxum 会扫描迁移 SQL，并将破坏性 DDL、`DO` 块、函数体及无法识别的语句标记出来，需由管理员显式批准后方可执行。

@@ -12,13 +12,16 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const id = params.id ?? '';
   const plugin = await loadRegistryPlugin(id);
   if (!plugin) {
-    throw new Response('Plugin not found', { status: 404 });
+    throw new Response('Module not found', { status: 404 });
   }
   return { locale, plugin };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: `Plugin | ${appName}` }];
+  const isZh = loaderData?.locale === 'zh';
+  if (!loaderData) {
+    return [{ title: `${isZh ? '模块' : 'Module'} | ${appName}` }];
+  }
   const title = pickLocalized(loaderData.plugin.title, loaderData.locale, loaderData.plugin.id);
   return [
     { title: `${title} (${loaderData.plugin.package}) | ${appName}` },
@@ -26,7 +29,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-export default function PluginDetail({ loaderData }: Route.ComponentProps) {
+export default function ModuleDetail({ loaderData }: Route.ComponentProps) {
   const { locale, plugin } = loaderData;
   const isZh = locale === 'zh';
   const [copied, setCopied] = useState(false);
@@ -45,27 +48,45 @@ export default function PluginDetail({ loaderData }: Route.ComponentProps) {
 
   const caps = plugin.capabilities;
   const capabilityBadges: Array<{ label: string; detail?: string }> = [];
-  if (caps.database) capabilityBadges.push({ label: isZh ? '独立数据库 Schema' : 'PostgreSQL schema' });
+  if (caps.database) {
+    capabilityBadges.push({ label: isZh ? '独立数据库 Schema' : 'PostgreSQL schema' });
+  }
   if (caps.secrets) capabilityBadges.push({ label: isZh ? '加密密钥' : 'Encrypted secrets' });
   if (caps.storage) capabilityBadges.push({ label: isZh ? '对象存储' : 'Object storage' });
-  if (plugin.hasBrowserCode) capabilityBadges.push({ label: isZh ? '包含前端代码' : 'Browser bundle' });
-  if (caps.slots?.length) capabilityBadges.push({ label: 'Slots', detail: caps.slots.join(', ') });
-  if (caps.pages?.length) capabilityBadges.push({ label: 'Pages', detail: caps.pages.join(', ') });
-  if (caps.network?.length) capabilityBadges.push({ label: 'Network', detail: caps.network.join(', ') });
-  if (caps.permissions?.length) {
-    capabilityBadges.push({ label: 'Permissions', detail: caps.permissions.join(', ') });
+  if (plugin.hasBrowserCode) {
+    capabilityBadges.push({ label: isZh ? '包含前端代码' : 'Browser bundle' });
   }
-  if (caps.hooks?.length) capabilityBadges.push({ label: 'Hooks', detail: caps.hooks.join(', ') });
+  if (caps.slots?.length) {
+    capabilityBadges.push({ label: isZh ? '插槽' : 'Slots', detail: caps.slots.join(', ') });
+  }
+  if (caps.pages?.length) {
+    capabilityBadges.push({ label: isZh ? '页面' : 'Pages', detail: caps.pages.join(', ') });
+  }
+  if (caps.network?.length) {
+    capabilityBadges.push({
+      label: isZh ? '网络访问' : 'Network',
+      detail: caps.network.join(', '),
+    });
+  }
+  if (caps.permissions?.length) {
+    capabilityBadges.push({
+      label: isZh ? '权限' : 'Permissions',
+      detail: caps.permissions.join(', '),
+    });
+  }
+  if (caps.hooks?.length) {
+    capabilityBadges.push({ label: isZh ? '钩子' : 'Hooks', detail: caps.hooks.join(', ') });
+  }
 
   return (
     <HomeLayout {...baseOptions(locale)}>
-      <main className="max-w-6xl w-full mx-auto px-6 py-10 flex-1">
+      <main className="max-w-7xl w-full mx-auto px-6 py-10 flex-1">
         <div className="mb-6">
           <Link
             to={localePath(locale, '/plugins')}
             className="text-xs font-mono text-fd-muted-foreground hover:text-fd-primary transition-colors"
           >
-            ← {isZh ? '返回插件目录' : 'Back to Plugin Directory'}
+            ← {isZh ? '返回模块目录' : 'Back to Module Catalog'}
           </Link>
         </div>
 
@@ -74,11 +95,11 @@ export default function PluginDetail({ loaderData }: Route.ComponentProps) {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-3xl font-bold tracking-tight text-fd-foreground">{title}</h1>
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-fd-muted border border-fd-border text-fd-muted-foreground">
+              <span className="text-xs font-mono px-2 py-0.5 rounded-[2px] bg-fd-muted border border-fd-border text-fd-muted-foreground">
                 v{plugin.version}
               </span>
               {plugin.reviewed && (
-                <span className="text-xs font-mono px-2 py-0.5 rounded bg-fd-primary/15 border border-fd-primary/30 text-fd-primary">
+                <span className="text-xs font-mono px-2 py-0.5 rounded-[2px] bg-fd-primary/15 border border-fd-primary/30 text-fd-primary">
                   {isZh ? '已审阅' : 'Reviewed'}
                 </span>
               )}
@@ -92,7 +113,7 @@ export default function PluginDetail({ loaderData }: Route.ComponentProps) {
             href={plugin.repositoryUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center self-start rounded-lg border border-fd-border bg-fd-card px-4 py-2 text-sm font-medium text-fd-foreground hover:bg-fd-accent transition-colors"
+            className="inline-flex h-9 items-center self-start rounded-[2px] border border-fd-border bg-fd-card px-4 text-sm font-medium text-fd-foreground hover:bg-fd-accent transition-colors"
           >
             {isZh ? '查看源码仓库 ↗' : 'Repository ↗'}
           </a>
@@ -104,10 +125,10 @@ export default function PluginDetail({ loaderData }: Route.ComponentProps) {
             {plugin.advisories.map((adv) => (
               <div
                 key={adv.id}
-                className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
+                className="rounded-[2px] border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
               >
                 <div className="flex items-center gap-2 font-semibold text-fd-foreground">
-                  <span className="font-mono text-xs uppercase px-1.5 py-0.5 rounded bg-amber-500/20">
+                  <span className="font-mono text-xs uppercase px-1.5 py-0.5 rounded-[2px] bg-amber-500/20">
                     {adv.level}
                   </span>
                   <span>{adv.id}</span>
@@ -125,7 +146,7 @@ export default function PluginDetail({ loaderData }: Route.ComponentProps) {
 
         {/* Two-column layout: README + Sidebar metadata */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <article className="lg:col-span-8 rounded-xl border border-fd-border bg-fd-card p-6 sm:p-8 min-w-0">
+          <article className="lg:col-span-8 rounded-[2px] border border-fd-border bg-fd-card p-6 sm:p-8 min-w-0">
             {plugin.readme.html ? (
               <div
                 className="pluxum-readme"
@@ -133,23 +154,23 @@ export default function PluginDetail({ loaderData }: Route.ComponentProps) {
               />
             ) : (
               <p className="text-sm text-fd-muted-foreground">
-                {isZh ? '该插件未提供 README。' : 'No README published for this release.'}
+                {isZh ? '该模块未提供 README。' : 'No README published for this release.'}
               </p>
             )}
           </article>
 
           <aside className="lg:col-span-4 space-y-4">
             {/* Install box */}
-            <div className="rounded-xl border border-fd-border bg-fd-card p-5 space-y-3">
+            <div className="rounded-[2px] border border-fd-border bg-fd-card p-5 space-y-3">
               <h2 className="text-sm font-semibold text-fd-foreground">
                 {isZh ? '安装方式' : 'Install in Pluxum'}
               </h2>
               <p className="text-xs text-fd-muted-foreground leading-relaxed">
                 {isZh
-                  ? '打开管理后台「插件 → 安装插件」，输入以下 npm 包名：'
-                  : 'Open Admin → Plugins → Install plugin in your Pluxum instance and enter:'}
+                  ? '打开管理后台「模块 → 按包名安装」，输入以下 npm 包名：'
+                  : 'Open Admin → Modules → Install from npm in your Pluxum instance and enter:'}
               </p>
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-fd-border bg-fd-muted px-3 py-2">
+              <div className="flex items-center justify-between gap-2 rounded-[2px] border border-fd-border bg-fd-muted px-3 py-2">
                 <code className="text-xs font-mono text-fd-foreground truncate">
                   {plugin.package}
                 </code>
@@ -164,7 +185,7 @@ export default function PluginDetail({ loaderData }: Route.ComponentProps) {
             </div>
 
             {/* Capabilities */}
-            <div className="rounded-xl border border-fd-border bg-fd-card p-5 space-y-3">
+            <div className="rounded-[2px] border border-fd-border bg-fd-card p-5 space-y-3">
               <h2 className="text-sm font-semibold text-fd-foreground">
                 {isZh ? '能力声明' : 'Declared capabilities'}
               </h2>
@@ -177,7 +198,7 @@ export default function PluginDetail({ loaderData }: Route.ComponentProps) {
                   {capabilityBadges.map((item) => (
                     <li
                       key={item.label}
-                      className="rounded-lg border border-fd-border/70 bg-fd-muted/60 px-3 py-2"
+                      className="rounded-[2px] border border-fd-border/70 bg-fd-muted/60 px-3 py-2"
                     >
                       <div className="font-medium text-fd-foreground">{item.label}</div>
                       {item.detail && (
@@ -192,18 +213,18 @@ export default function PluginDetail({ loaderData }: Route.ComponentProps) {
             </div>
 
             {/* Metadata & Versions */}
-            <div className="rounded-xl border border-fd-border bg-fd-card p-5 space-y-3 text-xs">
+            <div className="rounded-[2px] border border-fd-border bg-fd-card p-5 space-y-3 text-xs">
               <h2 className="text-sm font-semibold text-fd-foreground">
                 {isZh ? '包信息' : 'Package metadata'}
               </h2>
               <dl className="space-y-2">
                 <div className="flex justify-between gap-2">
-                  <dt className="text-fd-muted-foreground">Plugin ID</dt>
+                  <dt className="text-fd-muted-foreground">{isZh ? '模块 ID' : 'Module ID'}</dt>
                   <dd className="font-mono text-fd-foreground">{plugin.id}</dd>
                 </div>
                 {plugin.engine && (
                   <div className="flex justify-between gap-2">
-                    <dt className="text-fd-muted-foreground">Engine</dt>
+                    <dt className="text-fd-muted-foreground">{isZh ? 'SDK 版本' : 'Engine'}</dt>
                     <dd className="font-mono text-fd-foreground">{plugin.engine}</dd>
                   </div>
                 )}
@@ -228,7 +249,13 @@ export default function PluginDetail({ loaderData }: Route.ComponentProps) {
                     <div key={v.version} className="flex items-center justify-between font-mono">
                       <span className="text-fd-foreground">v{v.version}</span>
                       <span className="text-fd-muted-foreground">
-                        {v.reviewed ? (isZh ? '已审阅' : 'reviewed') : 'pending'}
+                        {v.reviewed
+                          ? isZh
+                            ? '已审阅'
+                            : 'reviewed'
+                          : isZh
+                            ? '待审阅'
+                            : 'pending'}
                       </span>
                     </div>
                   ))}

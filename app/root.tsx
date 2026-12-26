@@ -9,8 +9,10 @@ import {
 } from 'react-router';
 import { RootProvider } from 'fumadocs-ui/provider/react-router';
 import type { Route } from './+types/root';
+import 'lenis/dist/lenis.css';
 import './app.css';
 import SearchDialog from '@/components/search';
+import { LenisProvider } from '@/components/lenis-provider';
 import { i18nUI, localeFromPathname } from '@/lib/i18n';
 import { lazy } from 'react';
 
@@ -27,7 +29,7 @@ export const links: Route.LinksFunction = () => [
   },
   {
     rel: 'stylesheet',
-    href: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;500&display=swap',
+    href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap',
   },
 ];
 
@@ -49,6 +51,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           search={{ SearchDialog }}
           theme={{ defaultTheme: 'dark' }}
         >
+          <LenisProvider />
           {children}
         </RootProvider>
         <ScrollRestoration />

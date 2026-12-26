@@ -1,0 +1,65 @@
+---
+title: 前端扩展
+description: 通过插槽、页面、Tiptap 编辑器扩展与可替换组件扩展论坛界面。
+---
+
+在 `src/web.tsx` 中为每个扩展 ID 导出一份 `WebPluginSpec`：
+
+```tsx
+import { defineWebPlugins } from '@pluxum/sdk/web'
+import { guestbookPage } from './web/page.tsx'
+import { LatestEntries } from './web/sidebar.tsx'
+
+export const webPlugins = defineWebPlugins({
+  guestbook: {
+    slots: { 'home.sidebar': LatestEntries },
+    pages: [guestbookPage],
+  },
+})
+```
+
+## 页面
+
+通过 `defineWebPluginPage({ path, list, detail, aside, panel, nav, carry, loader, component })` 注册路由：
+
+- **服务端 loader** 会接收进程内的 `api`（`api.call('/ext/<id>/...')`、`api.orThrow`）、解码后的 `params`、`meta` 以及访客 `i18n`。若与核心路由发生 URL 冲突，始终以核心路由为准。
+- **主题列表（`list: true`）**：支持在列表旁打开主题（分页由 `?cpage` 参数跟踪）。
+- **列表 + 详情（`detail: { path: ':id', loader, component }`）**：用于 `/messages/:id` 等主从布局（组合路径不超过 4 段）。
+- **双栏页面（`aside: true`）**：使用 `@pluxum/sdk/web` 提供的 `SidePanes` 进行渲染。
+- **侧边面板（`panel: Component`）**：在宽屏下于任意页面旁渲染紧凑侧栏（`useSetSidePanel()`）。
+
+## 编辑器扩展
+
+将 Tiptap 扩展随编辑器按需懒加载，并确保仅输出论坛渲染器支持的 Markdown 语法：
+
+```ts
+editor: () => import('./web/feature/editor').then((m) => m.featureEditor)
+```
+
+## 可替换组件
+
+Pluxum 有意将可覆写范围限制为 **6 个可替换组件**：`PostBody`、`Avatar`、`UserBadge`、`PostHeader`、`ThreadListItem` 与 `Composer.Toolbar`。
+
+替换组件除常规 props 外还会收到内置组件 `Default`；运行时发生异常时，会在 `PluginErrorBoundary` 内自动回退到 `Default`：
+
+```tsx
+defineWebPlugins({
+  'forum-example': {
+    replace: {
+      Avatar: ({ Default, ...props }) => (
+        <span className="ring-1 ring-accent rounded-full">
+          <Default {...props} />
+        </span>
+      ),
+    },
+  },
+})
+```
+
+当多个已启用模块同时替换同一组件时，管理员可在 `/admin/ops` 中选择实际生效的实现。
+
+## 样式与水合
+
+- 将模块 CSS 包裹在 `@layer plugin` 中，切勿引入 Tailwind preflight 或裸全局选择器。
+- 仅浏览器端可用的状态需在水合完成后再读取，避免跨模块的 Suspense 边界重复挂起。
+- 模块集合发生变化后，Pluxum 会通过 `X-Pluxum-Plugin-Epoch` 响应头通知客户端在下次导航时执行整页刷新。

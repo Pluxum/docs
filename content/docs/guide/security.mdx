@@ -1,0 +1,32 @@
+---
+title: Plugin Security & Safety List
+description: How Pluxum verifies npm plugins, protects secrets with sudo, and handles safety recalls.
+---
+
+Pluxum plugins run with full trust inside the host process—there is no sandbox. Instead, Pluxum focuses on **pre-install transparency**, **supply-chain verification**, **sudo-guarded mutations**, and **privacy-preserving recalls**.
+
+## Install-time checks
+
+- **Zero code before approval:** Pluxum never executes plugin code before an administrator explicitly confirms installation.
+- **No `npm install`:** Tarballs are fetched and unpacked directly without running npm lifecycle scripts. Native `.node` binaries, symlinks, and path traversal entries are rejected.
+- **Static inspection:** Before confirming, admins see declared capabilities (`database`, `secrets`, `storage`, `network`, `slots`, `pages`, etc.) and any SQL migration files (with destructive DDL flagged).
+- **Provenance & cooldown:** Packages with invalid Sigstore provenance are rejected. Packages without provenance display a warning, and releases newer than 24 hours are held by default unless overridden by an admin.
+
+## Sudo & safe mode
+
+- Sensitive operations (installing/upgrading/uninstalling plugins, editing external plugin config, changing secrets) require a fresh **sudo** confirmation (valid for 10 minutes) and are recorded in the audit log.
+- Changing an endpoint paired with a secret (SMTP host, OIDC issuer, LLM base URL) requires re-entering that secret so credentials are never silently redirected to a new host.
+- Set `PLUXUM_SAFE_MODE=1` to boot with built-in plugins only if a third-party plugin prevents startup.
+
+## Ed25519-signed safety list
+
+By default, Pluxum polls `https://registry.pluxum.dev/safety-list.jws` at startup and every 6 hours, verifying the signature against built-in Ed25519 keys (online + offline spare). All comparisons happen locally—**Pluxum never reports installed plugins**.
+
+| Recall level | Behavior |
+| --- | --- |
+| `abandoned` | Displays a notice and suggests a replacement if provided. |
+| `vulnerable` | Warns admins and highlights the fixed version. |
+| `blocked` | Prevents new installs, upgrades, or switches to the affected version (already-installed instances keep running). |
+| `malicious` | Blocks installs and automatically stops the plugin while preserving its data (configurable in `/admin/ops`), prompting admins to rotate secrets. |
+
+To override or disable recalls, configure `PLUXUM_SAFETY_LIST_URL` and `PLUXUM_SAFETY_LIST_KEYS` (or set `PLUXUM_SAFETY_LIST_URL=none`).

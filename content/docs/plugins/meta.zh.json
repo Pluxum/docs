@@ -1,0 +1,6 @@
+{
+  "title": "插件开发",
+  "description": "编写、测试与上架 Pluxum 插件",
+  "root": true,
+  "pages": ["index", "runtime", "database", "frontend", "testing", "publishing"]
+}

@@ -1,0 +1,6 @@
+{
+  "title": "Guide",
+  "description": "Self-hosting, operations, and security",
+  "root": true,
+  "pages": ["index", "deploy", "storage", "security"]
+}

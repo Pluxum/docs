@@ -1,0 +1,30 @@
+---
+title: Testing & Static Checks
+description: Run integration tests against PGlite with createTestRuntime and enforce isolation with Oxlint.
+---
+
+## Integration testing with `createTestRuntime`
+
+`@pluxum/runtime/testing` spins up an in-memory PGlite database, temporary object storage, and the real Hono HTTP app without external Docker dependencies:
+
+```ts
+import { createTestRuntime } from '@pluxum/runtime/testing'
+
+const harness = await createTestRuntime()
+harness.register(ForumCorePlugin, { migrations: CORE_MIGRATIONS_DIR })
+harness.register(FakeAuth)
+harness.register(ForumApiPlugin)
+harness.register(GuestbookPlugin, { migrations: GUESTBOOK_MIGRATIONS_DIR })
+await harness.runtime.startAll()
+
+const response = await harness.request('/api/forum/ext/guestbook/list')
+await harness.close()
+```
+
+Notes:
+- `startAll()` does not throw if a plugin fails to boot—check `getState(id)` or `getService()` when debugging a `404`.
+- Test your SQL migrations explicitly with `runPluginMigrations` in Vitest.
+
+## Cross-plugin isolation (`@pluxum/sdk/oxlint`)
+
+Pluxum ships an Oxlint rule set (`@pluxum/sdk/oxlint`) that prevents plugins from importing another plugin's internal files or `database.ts`. Only root entries and `/types` exports are allowed across plugin boundaries.

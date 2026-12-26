@@ -1,0 +1,73 @@
+---
+title: Writing a Plugin
+description: Package layout, manifest conventions, and your first definePlugin class.
+---
+
+Built-in plugins and external npm plugins share the exact same `definePlugin` API and loader. For a complete minimal example covering tables, actions, slots, pages, styles, and locales, see [`Pluxum/plugin-guestbook`](https://github.com/Pluxum/plugin-guestbook) (also listed in the [Plugin Directory](/plugins/guestbook)).
+
+## Package layout
+
+| File | Purpose |
+| --- | --- |
+| `package.json` | Package metadata, `exports` (`./src/index.ts` in dev, `dist` in prod), `migrations`, and `pluxum` manifest |
+| `tsconfig.json` | TypeScript config (`jsx: "react-jsx"` if shipping `./web`) |
+| `tsdown.config.ts` | Bundles server (and optional `./web`) with shared host modules excluded |
+| `migrations/*.sql` | Forward-only PostgreSQL migrations scoped to `plugin_<id>` |
+
+Declare the plugin manifest in `package.json`:
+
+```json
+{
+  "pluxum": {
+    "id": "guestbook",
+    "engine": "^1.0.0",
+    "inject": ["forum", "api"]
+  }
+}
+```
+
+- `id`: lowercase hyphenated slug (`PLUGIN_ID_RE`). Reserved IDs (`storage`, `plugin-safety`) are rejected.
+- `engine`: required `PLUGIN_API_VERSION` semver range from `@pluxum/sdk`.
+- Relative imports inside `src/` should use explicit extensions (e.g. `'./database.ts'`).
+
+## Defining the plugin class
+
+```ts
+import { definePlugin } from '@pluxum/sdk'
+import type {} from '@pluxum/sdk/forum'
+import { z } from 'zod'
+
+export const TrustConfig = z.object({
+  enabled: z.boolean().default(true),
+})
+
+export class ForumTrustPlugin extends definePlugin({
+  id: 'trust',
+  inject: ['forum', 'posts'],
+  provides: 'trust',
+  config: TrustConfig,
+  database: trustTables,
+}) {
+  override setup(): TrustApi {
+    // Available: this.forum, this.posts, this.ctx.{config,db,log,secrets,...}
+    this.posts.registerReactionListener((event) => this.onReaction(event))
+    return { score: (userId) => this.score(userId) }
+  }
+}
+
+export default ForumTrustPlugin
+
+export type TrustApi = Readonly<{ score(userId: string): Promise<number> }>
+declare module '@pluxum/sdk' {
+  interface Services {
+    trust: TrustApi
+  }
+}
+```
+
+## Core rules
+
+- **Services & dependencies:** Core services include `forum`, `auth`, `api`, and `posts`. Use `optional: [...]` for optional dependencies. When a provider restarts or stops, dependent plugins cascade-restart automatically.
+- **Public API:** Return a plain object from `setup()`, never `this`.
+- **Automatic cleanup:** Any injected `register*` returning a disposer and all `ctx.jobs` are auto-disposed on stop. Register custom resources via `this.ctx.onDispose(...)`.
+- **Strict isolation:** Never import another plugin's internal files or `database.ts`—only use injected services and root/`/types` exports (enforced by `@pluxum/sdk/oxlint`).

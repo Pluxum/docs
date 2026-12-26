@@ -1,0 +1,27 @@
+---
+title: Architecture Overview
+description: Understand how Pluxum runs as a single Node.js process with PostgreSQL and Valkey.
+---
+
+Pluxum is built for pragmatic self-hosting: one Docker image (`ghcr.io/pluxum/pluxum`) combining the SSR frontend, HTTP API, and plugin runtime inside a single Node.js (`>= 24`) process.
+
+## Stack
+
+| Layer | Technology |
+| --- | --- |
+| Web & SSR | React Router + Vite + Tailwind CSS |
+| API & Ingress | Hono mounted in the same Node process |
+| Database | PostgreSQL 19 + Drizzle ORM (`plugin_<id>` schema per plugin) |
+| Sessions & Cache | Valkey |
+| Validation | Zod 4 / Standard Schema |
+| Secrets | X25519 JWE envelope encryption with external keyring file |
+
+## What ships out of the box
+
+- **Threads & notes**: Categories, topic threads, short notes, floor replies, pin/lock/move.
+- **Writing & reading**: Two-column layout, Markdown or rich text editor, synced drafts, edit history, full-text search (with Chinese segmentation), Atom feeds, command palette, themes, and PWA support.
+- **Accounts**: Built-in email/password sign-up or any OIDC provider (Zitadel, Keycloak, Authentik, Auth0, etc.).
+- **Social**: DMs, small group chats, reactions, follows, mentions, accepted answers, bounties, reports, ActivityPub, and in-app/email/Web Push notifications.
+- **Admin (`/admin`)**: Branding, boards, users & roles, per-module configuration & secrets, and operations.
+
+Ready to run your own instance? Continue to [Deploying Pluxum](/docs/guide/deploy).

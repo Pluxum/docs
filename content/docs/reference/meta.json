@@ -1,0 +1,6 @@
+{
+  "title": "Reference",
+  "description": "Packages, shared modules, i18n, and registry hosting",
+  "root": true,
+  "pages": ["index", "shared-modules", "i18n", "self-hosted-registry"]
+}

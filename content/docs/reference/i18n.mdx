@@ -1,0 +1,22 @@
+---
+title: Internationalization (i18n)
+description: How Pluxum handles Lingui catalogs, locale fallback chains, and plugin translations.
+---
+
+Pluxum uses [Lingui](https://lingui.dev) for frontend and system strings, with Simplified Chinese (`zh-CN`) and English (`en`) supported out of the box.
+
+## Runtime locale negotiation
+
+1. `forum_locale` cookie (explicit user choice via `LocaleSwitcher`).
+2. `Accept-Language` header negotiation (`q` weights, exact/script/region/subtag matching).
+3. Fallback to `DEFAULT_LOCALE` (`zh-CN`).
+
+During SSR, Pluxum creates a **per-render `I18n` instance** so locales never leak across concurrent requests.
+
+## Plugin catalogs & fallback chains
+
+External plugins ship their own `locales/` catalogs and merge along `localeFallbackChain(locale)` (for example, `ja → en → zh-CN`).
+
+- Use whole phrases rather than concatenating fragments.
+- Disambiguate identical strings with explicit `context`.
+- Never translate user-generated content or post excerpts.

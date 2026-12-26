@@ -10,23 +10,26 @@ import {
 } from 'fumadocs-ui/layouts/docs/page';
 import { docsClient, source } from '@/lib/source';
 import { baseOptions } from '@/lib/layout.shared';
+import { localeFromPathname } from '@/lib/i18n';
 import { useFumadocsLoader } from 'fumadocs-core/source/client';
 import { useMDXComponents } from '@/components/mdx';
 import { use } from 'react';
 import { appName, getPageImageUrl, gitConfig } from '@/lib/shared';
 
-export async function loader({ params }: Route.LoaderArgs) {
-  const slugs = params['*'].split('/').filter((v) => v.length > 0);
-  const page = source.getPage(slugs);
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const locale = localeFromPathname(new URL(request.url).pathname);
+  const slugs = (params['*'] ?? '').split('/').filter((v) => v.length > 0);
+  const page = source.getPage(slugs, locale);
   if (!page) throw new Response('Not found', { status: 404 });
 
   return {
+    locale,
     path: page.path,
     title: page.data.title,
     description: page.data.description,
     markdownUrl: `/llms.mdx${page.url}.md`,
-    pageTree: await source.serializePageTree(source.getPageTree()),
-    imagePath: getPageImageUrl(page).url,
+    pageTree: await source.serializePageTree(source.getPageTree(locale)),
+    imagePath: getPageImageUrl({ slugs: page.slugs, locale: page.locale }).url,
   };
 }
 
@@ -46,7 +49,6 @@ function Content({
   const page = docsClient.getPage(path);
   if (!page) throw new Error(`unknown page: ${path}`);
 
-  // content is loaded lazily, call `page.preload()` in your loader to avoid suspending
   const { toc } = use(page.load());
   const Mdx = page.body;
 
@@ -72,10 +74,10 @@ function Content({
 }
 
 export default function Page({ loaderData }: Route.ComponentProps) {
-  const { pageTree, ...page } = useFumadocsLoader(loaderData);
+  const { pageTree, locale, ...page } = useFumadocsLoader(loaderData);
 
   return (
-    <DocsLayout {...baseOptions()} tree={pageTree}>
+    <DocsLayout {...baseOptions(locale)} tree={pageTree}>
       <Content {...page} />
     </DocsLayout>
   );

@@ -1,0 +1,26 @@
+---
+title: Shared Modules & Design Tokens
+description: Frontend modules shared via import map and CSS styling rules for plugins.
+---
+
+## Frontend shared modules
+
+To guarantee single-instance React, router, i18n, and query contexts across SSR and browser bundles, the host shares the following modules via `<script type="importmap">` (`FRONTEND_SHARED_MODULES`):
+
+- `react`
+- `react/jsx-runtime`
+- `react/jsx-dev-runtime`
+- `react-dom`
+- `react-router`
+- `@pluxum/sdk/web`
+- `@pluxum/ui`
+- `@lingui/core`
+- `@lingui/react`
+- `@tanstack/react-query`
+- `@tiptap/core`
+
+Keep all other dependencies bundled into your plugin's own `dist/` output so plugins cannot conflict on transitive package versions.
+
+## Design tokens & theming
+
+Pluxum 1.0 uses luminance-role CSS Design Tokens (`--c-page`, `--c-sunken`, `--c-panel`, `--c-control`, `--c-line`, `--c-text`, `--c-text-strong`, `--c-text-weak`, `--c-accent`, plus status tones) so every theme (Nord, Dusk, Frost, Sand) works automatically across core and plugin UI without component-specific overrides.

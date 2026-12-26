@@ -1,0 +1,53 @@
+---
+title: Runtime Context, Config & Actions
+description: Use this.ctx, Zod 4 admin forms, encrypted secrets, sudo guards, and HTTP actions.
+---
+
+## Runtime context (`this.ctx`)
+
+| Property | Purpose |
+| --- | --- |
+| `log` | Structured pino logger (SQL parameters are auto-redacted on errors). |
+| `db` | Drizzle handle scoped to `plugin_<id>`. Inside `db.transaction`, always query via `tx`. |
+| `secrets` | Encrypted KV store (`get`, `set`, `delete`) backed by X25519 JWE. |
+| `storage` | Object storage scoped under `<plugin id>/`. |
+| `cache`, `rates`, `redis` | Cache, sliding-window rate limiter, and optional Valkey/Redis client. |
+| `http.fetch` | Outbound HTTP client with SSRF protection and safe cross-origin redirects. |
+| `jobs` | `memoryEvery`, persistent `every` (pg-boss UTC cron, must be idempotent), `work` + `enqueue`. |
+| `config` | Validated Zod 4 / Standard Schema configuration object. |
+
+## Configuration, secrets & sudo
+
+Attach admin UI hints via `.meta({ title, description, 'x-ui': ... })`:
+
+```ts
+import { z } from 'zod'
+
+export const ExampleConfig = z.object({
+  endpoint: z
+    .string()
+    .default('')
+    .meta({ title: 'API endpoint', 'x-ui': { widget: 'url', secretTarget: 'api-key' } }),
+  apiKey: z
+    .string()
+    .optional()
+    .meta({ title: 'API key', 'x-ui': { widget: 'password' } }),
+})
+```
+
+| `'x-ui'` option | Behavior |
+| --- | --- |
+| `widget: 'password'` | Stored encrypted in `pluxum.secrets`; write/delete only from `/admin`. |
+| `secretTarget: '<key>'` | Pairs an endpoint with a secret. Changing the endpoint requires re-entering the secret (`422 SECRET_REENTRY_REQUIRED`) and fresh sudo. |
+| `moduleSwitch: true` | Binds a boolean to the module's top-level on/off switch. |
+| `requires: ['<path>']` | Links dependent booleans in the admin form (still enforce in plugin code). |
+| `widget: 'boards'` | Board picker storing slugs as a list or comma-separated string. |
+| `sudo: true` | Requires fresh sudo only when this field changes. |
+
+Without `this.ctx.onConfigChange`, config updates restart the plugin and its dependents (rolling back on startup failure). Use `this.ctx.onBeforeDisable(guard)` to refuse disabling with `{ code, message }` (HTTP `409`).
+
+## Actions & HTTP routes
+
+- **Ext actions:** `this.api.registerExtAction({ extId, action, method, login, input, output, handle })` (`GET` inputs bind to query string values).
+- **Downloads:** `this.api.registerExtFile({ extId, read })`.
+- **Custom routes:** inject `ingress` and call `this.ctx.onDispose(this.ingress.mount(prefix, honoApp))`.

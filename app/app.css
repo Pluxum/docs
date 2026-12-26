@@ -2,6 +2,57 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
+/*
+ * Pluxum Design Tokens mapped onto Fumadocs UI:
+ * Light mode -> Frost palette (#e7ecf2 / #f8fafc / #0e7490)
+ * Dark mode  -> Nord palette  (#2e3440 / #3b4252 / #88c0d0)
+ */
+@theme {
+  --color-fd-background: #f1f5f9;
+  --color-fd-foreground: #1b2535;
+  --color-fd-muted: #e7ecf2;
+  --color-fd-muted-foreground: #435169;
+  --color-fd-popover: #f8fafc;
+  --color-fd-popover-foreground: #1b2535;
+  --color-fd-card: #f8fafc;
+  --color-fd-card-foreground: #1b2535;
+  --color-fd-border: #cbd5e1;
+  --color-fd-primary: #0e7490;
+  --color-fd-primary-foreground: #f8fafc;
+  --color-fd-secondary: #e2e8f0;
+  --color-fd-secondary-foreground: #1b2535;
+  --color-fd-accent: #dde4ec;
+  --color-fd-accent-foreground: #1b2535;
+  --color-fd-ring: #0e7490;
+  --color-fd-overlay: rgb(15 23 42 / 0.32);
+}
+
+.dark {
+  --color-fd-background: #2e3440;
+  --color-fd-foreground: #eceff4;
+  --color-fd-muted: #272c36;
+  --color-fd-muted-foreground: #b8c2d1;
+  --color-fd-popover: #3b4252;
+  --color-fd-popover-foreground: #eceff4;
+  --color-fd-card: #3b4252;
+  --color-fd-card-foreground: #eceff4;
+  --color-fd-border: #4c566a;
+  --color-fd-primary: #88c0d0;
+  --color-fd-primary-foreground: #272c36;
+  --color-fd-secondary: #434c5e;
+  --color-fd-secondary-foreground: #eceff4;
+  --color-fd-accent: #434c5e;
+  --color-fd-accent-foreground: #eceff4;
+  --color-fd-ring: #88c0d0;
+  --color-fd-overlay: rgb(20 23 30 / 0.6);
+}
+
+.dark #nd-sidebar {
+  --color-fd-muted: #272c36;
+  --color-fd-secondary: #3b4252;
+  --color-fd-muted-foreground: #b8c2d1;
+}
+
 html {
   scrollbar-gutter: stable;
 }
@@ -9,4 +60,91 @@ html {
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* Sanitized plugin README rendering inside /plugins/:id */
+.pluxum-readme {
+  color: var(--color-fd-foreground);
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+
+.pluxum-readme h1,
+.pluxum-readme h2,
+.pluxum-readme h3 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.pluxum-readme h1 {
+  font-size: 1.5rem;
+  margin-top: 0;
+}
+
+.pluxum-readme h2 {
+  font-size: 1.2rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--color-fd-border);
+}
+
+.pluxum-readme p,
+.pluxum-readme ul,
+.pluxum-readme ol,
+.pluxum-readme table,
+.pluxum-readme pre {
+  margin-bottom: 1rem;
+}
+
+.pluxum-readme ul,
+.pluxum-readme ol {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.pluxum-readme code {
+  font-size: 0.85em;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.35rem;
+  background: var(--color-fd-muted);
+  border: 1px solid var(--color-fd-border);
+}
+
+.pluxum-readme pre {
+  padding: 0.9rem 1rem;
+  border-radius: 0.6rem;
+  overflow-x: auto;
+  background: var(--color-fd-muted);
+  border: 1px solid var(--color-fd-border);
+}
+
+.pluxum-readme pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.pluxum-readme table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.pluxum-readme th,
+.pluxum-readme td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-fd-border);
+}
+
+.pluxum-readme th {
+  background: var(--color-fd-muted);
+  font-weight: 600;
+}
+
+.pluxum-readme a {
+  color: var(--color-fd-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

@@ -1,0 +1,6 @@
+{
+  "title": "自托管指南",
+  "description": "部署、运维与安全机制",
+  "root": true,
+  "pages": ["index", "deploy", "storage", "security"]
+}

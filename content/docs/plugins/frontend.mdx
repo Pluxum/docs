@@ -1,0 +1,65 @@
+---
+title: Frontend Extensions
+description: Extend the forum UI with slots, pages, Tiptap editor extensions, and replaceable components.
+---
+
+Export one `WebPluginSpec` per extension ID from `src/web.tsx`:
+
+```tsx
+import { defineWebPlugins } from '@pluxum/sdk/web'
+import { guestbookPage } from './web/page.tsx'
+import { LatestEntries } from './web/sidebar.tsx'
+
+export const webPlugins = defineWebPlugins({
+  guestbook: {
+    slots: { 'home.sidebar': LatestEntries },
+    pages: [guestbookPage],
+  },
+})
+```
+
+## Pages
+
+Register routes with `defineWebPluginPage({ path, list, detail, aside, panel, nav, carry, loader, component })`:
+
+- **Server loaders** receive the in-process `api` (`api.call('/ext/<id>/...')`, `api.orThrow`), decoded `params`, `meta`, and visitor `i18n`. Core routes always win URL conflicts.
+- **Thread lists (`list: true`)**: opens threads beside the list (`?cpage` tracks pagination).
+- **List + detail (`detail: { path: ':id', loader, component }`)**: custom master-detail layouts such as `/messages/:id` (combined path ≤ 4 segments).
+- **Two-column pages (`aside: true`)**: render with `SidePanes` from `@pluxum/sdk/web`.
+- **Side panel (`panel: Component`)**: renders a compact column beside any page on wide screens (`useSetSidePanel()`).
+
+## Editor extensions
+
+Lazy-load Tiptap extensions alongside the editor and emit only Markdown supported by the forum renderer:
+
+```ts
+editor: () => import('./web/feature/editor').then((m) => m.featureEditor)
+```
+
+## Replaceable components
+
+Pluxum intentionally limits overrides to **6 replaceable components**: `PostBody`, `Avatar`, `UserBadge`, `PostHeader`, `ThreadListItem`, and `Composer.Toolbar`.
+
+Replacements receive normal props plus `Default` (the built-in component) and automatically fall back to `Default` inside `PluginErrorBoundary` on runtime errors:
+
+```tsx
+defineWebPlugins({
+  'forum-example': {
+    replace: {
+      Avatar: ({ Default, ...props }) => (
+        <span className="ring-1 ring-accent rounded-full">
+          <Default {...props} />
+        </span>
+      ),
+    },
+  },
+})
+```
+
+If multiple enabled plugins replace the same component, admins pick the active winner in `/admin/ops`.
+
+## Styles & hydration
+
+- Wrap plugin CSS in `@layer plugin` and never include Tailwind preflight or bare global selectors.
+- Keep browser-only state gated until hydration completes so Suspense boundaries across plugins do not re-suspend.
+- After plugin set changes, Pluxum signals clients via `X-Pluxum-Plugin-Epoch` to perform a full reload on the next navigation.

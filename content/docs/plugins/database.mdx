@@ -1,0 +1,39 @@
+---
+title: Database & Migrations
+description: Define isolated PostgreSQL schemas with Drizzle and write forward-only SQL migrations.
+---
+
+Each plugin owns a dedicated PostgreSQL schema (`plugin_<id>`). Plugins must only read and write their own tables; access core forum records through the injected `forum` service.
+
+## Defining tables
+
+Keep `src/database.ts` free of `import.meta` so `drizzle-kit` can load it reliably:
+
+```ts
+import { pluginSchema } from '@pluxum/sdk'
+import { text, timestamp, uuid } from 'drizzle-orm/pg-core'
+
+export const guestbookSchema = pluginSchema('guestbook')
+
+export const entries = guestbookSchema.table('entries', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  authorId: uuid('author_id').notNull(),
+  body: text('body').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const tables = { entries }
+```
+
+## Forward-only migrations
+
+- Start your baseline SQL migration (`migrations/0000_baseline.sql`) with:
+  ```sql
+  CREATE SCHEMA IF NOT EXISTS "plugin_guestbook";
+  --> statement-breakpoint
+  ```
+- Separate statements with `--> statement-breakpoint`.
+- **Never edit a released migration file**—always add a new numbered migration.
+- **Expand before contract:** ensure the previous plugin version can continue running against the new schema so code-only rollbacks stay safe.
+- **Uninstalling preserves data:** uninstalling removes plugin code while keeping its schema, config, and secrets intact.
+- **SQL review:** during installation and registry review, Pluxum scans migration SQL and flags destructive DDL, `DO` blocks, function bodies, and unrecognized statements for explicit admin approval.

@@ -1,0 +1,33 @@
+---
+title: Object Storage & S3
+description: Configure local disk or S3-compatible storage and understand key prefixing.
+---
+
+Object storage is managed by `RuntimeStorageManager` in `@pluxum/runtime`.
+
+## Key layout
+
+- **Current (prefixed):** `RuntimeStorageManager.forPlugin('attachments')` writes all new objects under the plugin ID prefix:
+  - `attachments/avatars/<userId>/<uuid>.<ext>`
+  - `attachments/attachments/<uuid>/<filename>`
+- **Legacy (unprefixed):** older objects live at `avatars/...` and `attachments/<uuid>/...`. When `legacyObjectCompat` is enabled (default for `attachments`), `get`/`exists` try the prefixed key first and fall back to the unprefixed key on the primary bucket; `delete` removes both unless `readOnly` is set.
+
+## Storage resolution order
+
+`resolveRuntimeStorage()` selects the active backend in priority order:
+
+1. **`PLUXUM_STORAGE_S3_ENDPOINT`** — explicit S3 environment variables (access keys, anonymous bucket, or fallback to `pluxum.secrets['storage']`).
+2. **`PLUXUM_STORAGE_DIR`** — explicit local directory, attaching any stored S3 bucket as a fallback when `legacyObjectCompat` is enabled.
+3. **Stored config** — `pluxum.config['storage']` + `pluxum.secrets['storage']`.
+4. **Default local directory** — `<PLUXUM_DATA_DIR>/storage`.
+
+## Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `PLUXUM_STORAGE_S3_ENDPOINT` | Credential-free `http(s)://` bucket URL (path-style or virtual-hosted). |
+| `PLUXUM_STORAGE_S3_ACCESS_KEY_ID`, `PLUXUM_STORAGE_S3_SECRET_ACCESS_KEY` | S3 key pair (set together; overrides `pluxum.secrets`). |
+| `PLUXUM_STORAGE_S3_ANONYMOUS` | `true` / `1` for anonymous buckets. |
+| `PLUXUM_STORAGE_S3_REGION` | Region (defaults to `'auto'` or stored bucket region). |
+| `PLUXUM_STORAGE_S3_BUCKET_ID` | Overrides `attachments.bucketId` when selecting from `pluxum.config['storage']`. |
+| `PLUXUM_STORAGE_DIR` | Local object root directory (defaults to `<PLUXUM_DATA_DIR>/storage`). |

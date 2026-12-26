@@ -1,0 +1,51 @@
+---
+title: 编写第一个插件
+description: 了解插件包结构、manifest 约定与 definePlugin 基本写法。
+---
+
+Pluxum 的内置插件与外部第三方插件使用完全相同的 `definePlugin` 模型和加载器。完整最小示例可参考官方示例仓 [`Pluxum/plugin-guestbook`](https://github.com/Pluxum/plugin-guestbook)（也可在 [插件目录](/zh/plugins/guestbook) 中查看详情）。
+
+## 目录结构
+
+| 文件 | 用途 |
+| --- | --- |
+| `package.json` | 包元数据、`exports`、`migrations` 与 `pluxum` manifest |
+| `tsconfig.json` | TypeScript 配置（包含 `./web` 时需开启 `jsx: "react-jsx"`） |
+| `tsdown.config.ts` | 打包服务端与可选的 `./web` 入口，排除宿主共享模块 |
+| `migrations/*.sql` | 限定在 `plugin_<id>` Schema 内的前向 PostgreSQL 迁移文件 |
+
+在 `package.json` 中声明 `pluxum` 字段：
+
+```json
+{
+  "pluxum": {
+    "id": "guestbook",
+    "engine": "^1.0.0",
+    "inject": ["forum", "api"]
+  }
+}
+```
+
+## 定义插件类
+
+```ts
+import { definePlugin } from '@pluxum/sdk'
+import type {} from '@pluxum/sdk/forum'
+
+export default class GuestbookPlugin extends definePlugin({
+  id: 'guestbook',
+  inject: ['forum', 'api'],
+  database: tables,
+}) {
+  override setup(): void {
+    this.forum.registerUiSlots({ id: 'guestbook', slots: ['home.sidebar'] })
+    // 注册 API、监听器和后台任务，停止时自动清理
+  }
+}
+```
+
+## 核心约束
+
+- **服务注入与级联重启**：核心服务包括 `forum`、`auth`、`api`、`posts`；依赖方会随提供方启停自动级联重启。
+- **严禁跨插件内部导入**：禁止直接导入其他插件的内部文件或 `database.ts`，只走注入服务或 `/types`（由 `@pluxum/sdk/oxlint` 强制检查）。
+- **自动资源回收**：通过注入服务的 `register*` 或 `this.ctx.jobs` 注册的回调会在停用时自动释放，自定义句柄请用 `this.ctx.onDispose(...)` 注册。

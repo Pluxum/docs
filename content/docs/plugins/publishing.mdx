@@ -1,0 +1,33 @@
+---
+title: Publishing & Listing in the Registry
+description: Publish your plugin to npm with Sigstore provenance and list it in Pluxum/registry.
+---
+
+The official Pluxum plugin registry lives at [`Pluxum/registry`](https://github.com/Pluxum/registry) and publishes static metadata to `https://registry.pluxum.dev` (human-readable catalogue at [/plugins](/plugins)).
+
+The registry stores **no tarballs and runs no backend**: Pluxum downloads packages directly from npm and verifies integrity and provenance independently.
+
+## 1. Publish to npm with provenance
+
+Configure npm Trusted Publishing (GitHub Actions with `id-token: write`) so every release carries valid **Sigstore provenance**:
+
+```yaml
+permissions:
+  contents: read
+  id-token: write
+```
+
+```sh
+npm publish --provenance --access public
+```
+
+## 2. Submit a PR to `Pluxum/registry`
+
+1. Fork [`Pluxum/registry`](https://github.com/Pluxum/registry).
+2. Add `packages/<your-plugin-id>.json` with your npm package name, numeric GitHub `repositoryId` and `ownerId` (from provenance), `repositoryUrl`, and initial `approved` version entry.
+3. Open a Pull Request. The automated review workflow downloads the tarball, verifies Sigstore provenance, inspects declared capabilities and SQL migrations, checks OSV advisories, and posts a review report.
+4. Once a maintainer merges the PR, the publish workflow updates `registry.pluxum.dev` and the public directory on `pluxum.dev/plugins`.
+
+## Automatic updates vs. manual review
+
+Subsequent patch/minor releases that keep the same repository, owner, publisher, capabilities, browser code status, clean SQL, and zero unaccepted OSV vulnerabilities are indexed automatically during the 30-minute poll. Releases that expand capabilities or trigger any hold rule open a review PR for manual approval.

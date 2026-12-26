@@ -35,32 +35,29 @@ Declare the plugin manifest in `package.json`:
 ```ts
 import { definePlugin } from '@pluxum/sdk'
 import type {} from '@pluxum/sdk/forum'
+import { Result } from 'better-result'
 import { z } from 'zod'
 
-export const TrustConfig = z.object({
-  enabled: z.boolean().default(true),
+const BannerConfig = z.object({
+  message: z.string().default('Welcome to our community!').meta({ title: 'Banner message' }),
 })
 
-export class ForumTrustPlugin extends definePlugin({
-  id: 'trust',
-  inject: ['forum', 'posts'],
-  provides: 'trust',
-  config: TrustConfig,
-  database: trustTables,
+export default class BannerPlugin extends definePlugin({
+  id: 'banner',
+  inject: ['forum', 'api'],
+  config: BannerConfig,
 }) {
-  override setup(): TrustApi {
-    // Available: this.forum, this.posts, this.ctx.{config,db,log,secrets,...}
-    this.posts.registerReactionListener((event) => this.onReaction(event))
-    return { score: (userId) => this.score(userId) }
-  }
-}
-
-export default ForumTrustPlugin
-
-export type TrustApi = Readonly<{ score(userId: string): Promise<number> }>
-declare module '@pluxum/sdk' {
-  interface Services {
-    trust: TrustApi
+  override setup(): void {
+    this.forum.registerUiSlots({ id: 'banner', slots: ['home.sidebar'] })
+    this.api.registerExtAction({
+      extId: 'banner',
+      action: 'current',
+      method: 'GET',
+      login: false,
+      input: z.object({}),
+      output: z.object({ message: z.string() }),
+      handle: async () => Result.ok({ message: this.ctx.config.message }),
+    })
   }
 }
 ```

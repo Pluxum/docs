@@ -15,23 +15,29 @@ curl -fsSL https://raw.githubusercontent.com/Pluxum/pluxum/main/.env.example -o 
 docker compose --profile caddy up -d`;
 
 const PLUGIN_SNIPPET = `import { definePlugin } from '@pluxum/sdk'
+import type {} from '@pluxum/sdk/forum'
+import { Result } from 'better-result'
 import { z } from 'zod'
-import { entries, tables } from './database.ts'
 
-export default class GuestbookPlugin extends definePlugin({
-  id: 'guestbook',
+const BannerConfig = z.object({
+  message: z.string().default('Welcome to our community!').meta({ title: 'Banner message' }),
+})
+
+export default class BannerPlugin extends definePlugin({
+  id: 'banner',
   inject: ['forum', 'api'],
-  database: tables,
+  config: BannerConfig,
 }) {
   override setup() {
-    this.forum.registerUiSlots({ id: 'guestbook', slots: ['home.sidebar'] })
+    this.forum.registerUiSlots({ id: 'banner', slots: ['home.sidebar'] })
     this.api.registerExtAction({
-      extId: 'guestbook',
-      action: 'sign',
-      method: 'POST',
-      login: true,
-      input: z.object({ body: z.string().trim().min(1).max(280) }),
-      handle: ({ principal, input }) => this.sign(principal, input.body),
+      extId: 'banner',
+      action: 'current',
+      method: 'GET',
+      login: false,
+      input: z.object({}),
+      output: z.object({ message: z.string() }),
+      handle: async () => Result.ok({ message: this.ctx.config.message }),
     })
   }
 }`;

@@ -31,15 +31,29 @@ Pluxum 的内置插件与外部第三方插件使用完全相同的 `definePlugi
 ```ts
 import { definePlugin } from '@pluxum/sdk'
 import type {} from '@pluxum/sdk/forum'
+import { Result } from 'better-result'
+import { z } from 'zod'
 
-export default class GuestbookPlugin extends definePlugin({
-  id: 'guestbook',
+const BannerConfig = z.object({
+  message: z.string().default('欢迎来到社区！').meta({ title: '公告内容' }),
+})
+
+export default class BannerPlugin extends definePlugin({
+  id: 'banner',
   inject: ['forum', 'api'],
-  database: tables,
+  config: BannerConfig,
 }) {
   override setup(): void {
-    this.forum.registerUiSlots({ id: 'guestbook', slots: ['home.sidebar'] })
-    // 注册 API、监听器和后台任务，停止时自动清理
+    this.forum.registerUiSlots({ id: 'banner', slots: ['home.sidebar'] })
+    this.api.registerExtAction({
+      extId: 'banner',
+      action: 'current',
+      method: 'GET',
+      login: false,
+      input: z.object({}),
+      output: z.object({ message: z.string() }),
+      handle: async () => Result.ok({ message: this.ctx.config.message }),
+    })
   }
 }
 ```

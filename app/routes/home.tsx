@@ -9,10 +9,15 @@ import { loadRegistryIndex, pickLocalized } from '@/lib/registry';
 import { absoluteUrl, appName, getSiteImageUrl, linksConfig } from '@/lib/shared';
 import { PluxumPreview } from '@/components/home/pluxum-preview';
 import {
+  AiNativeVisual,
+  ForkVisual,
+  ForumWeatherVisual,
+  LiveThreadVisual,
   ModuleArchitectureVisual,
   ModuleReviewVisual,
   SingleProcessDiagram,
   SplitPaneSearchVisual,
+  TopicsNotesVisual,
 } from '@/components/home/feature-visuals';
 
 const DEPLOY_SNIPPET = `mkdir pluxum && cd pluxum
@@ -170,6 +175,63 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         },
       ];
 
+  // Two rows of two, then the last one across the full width.
+  const builtIns: FeatureRow[] = isZh
+    ? [
+        {
+          title: '标题可以不要',
+          desc: '有正经事发主题，没正经事发动态。大部分时候是后者。',
+          visual: <TopicsNotesVisual locale={locale} />,
+        },
+        {
+          title: '歪楼另开一桌',
+          desc: '哪层带歪的，就从哪层另开一帖。两头挂着链接，方便日后追责。',
+          visual: <ForkVisual locale={locale} />,
+        },
+        {
+          title: 'F5 可以退休了',
+          desc: '现场帖的新回复自己往外蹦。散场自动交纪要，没人需要假装记过笔记。',
+          visual: <LiveThreadVisual locale={locale} />,
+        },
+        {
+          title: '版块天气预报',
+          desc: '哪个版块在长草，发帖前就知道。自问自答刷一百楼，也只给报多云。',
+          visual: <ForumWeatherVisual locale={locale} />,
+        },
+        {
+          title: '真人可选',
+          desc: 'AI 替你读帖，Bot 替你回帖，账单还是你的。',
+          visual: <AiNativeVisual locale={locale} />,
+        },
+      ]
+    : [
+        {
+          title: 'Title optional',
+          desc: 'Threads for things that matter, notes for everything else. It is mostly everything else.',
+          visual: <TopicsNotesVisual locale={locale} />,
+        },
+        {
+          title: 'Take it outside',
+          desc: 'Fork from the exact floor where it went wrong. Both ends stay linked, for the inquiry.',
+          visual: <ForkVisual locale={locale} />,
+        },
+        {
+          title: 'Retire your F5 key',
+          desc: 'Live replies show up on their own. Afterwards the thread posts the minutes, so nobody has to pretend they took notes.',
+          visual: <LiveThreadVisual locale={locale} />,
+        },
+        {
+          title: 'Cloudy with replies',
+          desc: 'Spot the dead boards before you post in one. A hundred replies to yourself is still only Cloudy.',
+          visual: <ForumWeatherVisual locale={locale} />,
+        },
+        {
+          title: 'Humans optional',
+          desc: 'AI reads the threads, bots write the replies, and the bill is still yours.',
+          visual: <AiNativeVisual locale={locale} />,
+        },
+      ];
+
   return (
     <HomeLayout {...baseOptions(locale)}>
       <main className="flex-1">
@@ -249,8 +311,50 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </div>
         </section>
 
-        {/* Quickstart Tabs */}
+        {/* Built-in forum features, packed tighter than the rows above */}
         <section className="border-t border-fd-border">
+          <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold tracking-tight text-fd-foreground">
+                {isZh ? '装好就有的' : 'In the box'}
+              </h2>
+              <p className="mt-1 text-sm text-fd-muted-foreground">
+                {isZh ? '人还没来，功能先到齐了。' : 'No modules needed. The features showed up before the users did.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-10">
+              {builtIns.map((feature, index) => {
+                const wide = index === builtIns.length - 1;
+                return (
+                  <div
+                    key={feature.title}
+                    className={`min-w-0 gap-4 ${
+                      wide
+                        ? 'grid grid-cols-1 lg:col-span-2 lg:grid-cols-12 lg:gap-6 lg:items-center'
+                        : 'flex flex-col'
+                    }`}
+                  >
+                    <div className={`space-y-1.5 ${wide ? 'lg:col-span-4' : ''}`}>
+                      <h3 className="text-lg font-bold tracking-tight text-fd-foreground">
+                        {feature.title}
+                      </h3>
+                      <p className="text-sm text-fd-muted-foreground leading-relaxed">
+                        {feature.desc}
+                      </p>
+                    </div>
+                    <div className={`min-w-0 ${wide ? 'lg:col-span-8' : 'flex-1'}`}>
+                      {feature.visual}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Quickstart Tabs */}
+        <section className="border-t border-fd-border bg-fd-muted/35">
           <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
               <div>
@@ -307,7 +411,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </section>
 
         {/* Module Catalog Preview */}
-        <section className="border-t border-fd-border bg-fd-muted/35">
+        <section className="border-t border-fd-border">
           <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>

@@ -69,8 +69,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
     {
       name: 'description',
       content: isZh
-        ? '单进程自托管、在线安全安装模块、双栏流式阅读的现代开源论坛。'
-        : 'A modular self-hosted forum with split-pane reading, static module review, and single-process deployment.',
+        ? '单镜像部署、在线装卸模块的模块化自托管论坛。'
+        : 'Modular self-hosted forum. One image, online module installs.',
     },
   ];
 }
@@ -115,45 +115,45 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const features: FeatureRow[] = isZh
     ? [
         {
-          title: '双栏流式阅读',
-          desc: '列表与正文同屏展开，两列侧栏均可按需收起，配合 ⌘K 快速跳转检索。',
+          title: '双栏阅读',
+          desc: '列表与正文同屏，两列侧栏均可收起。',
           visual: <SplitPaneSearchVisual locale={locale} />,
         },
         {
           title: '静态安全审查',
-          desc: '确认前零代码执行，安装前直接查看能力声明、SQL 迁移与 Sigstore 签名。',
+          desc: '安装前预览能力声明、SQL 迁移与 Sigstore 签名。',
           visual: <ModuleReviewVisual locale={locale} />,
         },
         {
           title: '单进程自托管',
-          desc: 'SSR、API 与模块运行时合一，一份 compose.yaml 即可上线。',
+          desc: '一个镜像，一份 compose.yaml。',
           visual: <SingleProcessDiagram locale={locale} />,
         },
         {
-          title: '全栈同构模块',
-          desc: 'UI 插槽、独立页面、隔离 Schema 与后台表单共享同一套 SDK。',
+          title: '同构模块 SDK',
+          desc: '插槽、路由、独立 Schema 与后台表单共用一套 SDK。',
           visual: <ModuleArchitectureVisual locale={locale} />,
         },
       ]
     : [
         {
           title: 'Split-pane reading',
-          desc: 'Read threads beside the feed with two collapsible columns and ⌘K search.',
+          desc: 'Read beside the feed with two collapsible sidebars.',
           visual: <SplitPaneSearchVisual locale={locale} />,
         },
         {
-          title: 'Static security review',
-          desc: 'Inspect capabilities, SQL migrations, and Sigstore provenance before any code runs.',
+          title: 'Static review',
+          desc: 'Inspect capabilities, SQL, and Sigstore provenance before install.',
           visual: <ModuleReviewVisual locale={locale} />,
         },
         {
-          title: 'Single-process self-hosting',
-          desc: 'Run SSR, API, and modules in one Node.js process with a single compose.yaml.',
+          title: 'Single-process hosting',
+          desc: 'One image, one compose.yaml.',
           visual: <SingleProcessDiagram locale={locale} />,
         },
         {
-          title: 'Full-stack modules',
-          desc: 'Extend UI slots, routes, isolated schemas, and admin forms with one SDK.',
+          title: 'Unified module SDK',
+          desc: 'Slots, routes, isolated schemas, and admin forms in one SDK.',
           visual: <ModuleArchitectureVisual locale={locale} />,
         },
       ];
@@ -162,50 +162,43 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <HomeLayout {...baseOptions(locale)}>
       <main className="flex-1">
         {/* Hero */}
-        <section className="max-w-7xl mx-auto px-6 pt-12 pb-16 lg:pt-16 lg:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
-            <div className="lg:col-span-7">
-              <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-fd-foreground leading-[1.1]">
+        <section className="max-w-7xl mx-auto px-6 pt-12 pb-16 lg:pt-14 lg:pb-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div className="space-y-2">
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-fd-foreground">
                 {isZh ? (
                   <>
-                    为现代社区打造的
-                    <span className="text-fd-primary">模块化</span>自托管论坛。
+                    <span className="text-fd-primary">模块化</span>自托管论坛
                   </>
                 ) : (
                   <>
-                    A <span className="text-fd-primary">modular</span> self-hosted forum built for
-                    modern communities.
+                    <span className="text-fd-primary">Modular</span> self-hosted forum
                   </>
                 )}
               </h1>
+              <p className="text-sm sm:text-base text-fd-muted-foreground">
+                {isZh ? '单镜像部署，在线装卸模块。' : 'One image. Install modules online.'}
+              </p>
             </div>
 
-            <div className="lg:col-span-5 space-y-5">
-              <p className="text-base text-fd-muted-foreground leading-relaxed">
-                {isZh
-                  ? '单进程轻量部署，在线安全装卸全栈模块，开箱即享双栏阅读体验。'
-                  : 'Install full-stack modules online without rebuilding — single-process simplicity with a modern split-pane forum.'}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Link
-                  to={localePath(locale, '/docs/guide/deploy')}
-                  className="inline-flex h-9 items-center justify-center rounded-[2px] bg-fd-primary px-4 text-sm font-medium text-fd-primary-foreground hover:opacity-90 transition-opacity"
-                >
-                  {isZh ? '快速部署' : 'Self-host Pluxum'}
-                </Link>
-                <Link
-                  to={localePath(locale, '/docs/plugins')}
-                  className="inline-flex h-9 items-center justify-center rounded-[2px] border border-fd-border bg-fd-card px-4 text-sm font-medium text-fd-foreground hover:bg-fd-accent transition-colors"
-                >
-                  {isZh ? '开发模块' : 'Build a Module'}
-                </Link>
-              </div>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <Link
+                to={localePath(locale, '/docs/guide/deploy')}
+                className="inline-flex h-9 items-center justify-center rounded-[2px] bg-fd-primary px-4 text-sm font-medium text-fd-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                {isZh ? '快速部署' : 'Self-host'}
+              </Link>
+              <Link
+                to={localePath(locale, '/docs/plugins')}
+                className="inline-flex h-9 items-center justify-center rounded-[2px] border border-fd-border bg-fd-card px-4 text-sm font-medium text-fd-foreground hover:bg-fd-accent transition-colors"
+              >
+                {isZh ? '开发模块' : 'Build a Module'}
+              </Link>
             </div>
           </div>
 
           {/* Full-width authentic Pluxum desktop UI showcase */}
-          <div className="mt-10 lg:mt-12">
+          <div className="mt-8 lg:mt-10">
             <PluxumPreview locale={locale} />
           </div>
         </section>
@@ -304,8 +297,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 </h2>
                 <p className="mt-1 text-sm text-fd-muted-foreground">
                   {isZh
-                    ? '收录经 Sigstore 签名校验与人工审阅的社区模块。'
-                    : 'Community modules verified with Sigstore provenance and human review.'}
+                    ? '经签名校验与人工审阅的模块。'
+                    : 'Reviewed modules with verified provenance.'}
                 </p>
               </div>
               <Link

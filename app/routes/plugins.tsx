@@ -1,6 +1,6 @@
 import type { Route } from './+types/plugins';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useMemo, useState } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath } from '@/lib/i18n';
@@ -49,7 +49,9 @@ function advisoryBadge(level: AdvisoryLevel, isZh: boolean) {
 }
 
 export default function ModuleCatalog({ loaderData }: Route.ComponentProps) {
-  const { locale, index } = loaderData;
+  const { index } = loaderData;
+  const { pathname } = useLocation();
+  const locale = localeFromPathname(pathname);
   const isZh = locale === 'zh';
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');

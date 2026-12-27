@@ -15,15 +15,43 @@ export function resolveLocale(raw?: string): Locale {
   return 'en';
 }
 
+export function normalizePathname(pathname: string): string {
+  let clean = pathname;
+  if (clean.endsWith('/_.data')) {
+    clean = clean.slice(0, -'/_.data'.length) || '/';
+  } else if (clean.endsWith('.data')) {
+    clean = clean.slice(0, -'.data'.length) || '/';
+  }
+  if (clean.length > 1 && clean.endsWith('/')) {
+    clean = clean.replace(/\/+$/, '') || '/';
+  }
+  return clean;
+}
+
 export function localeFromPathname(pathname: string): Locale {
-  if (pathname === '/zh' || pathname.startsWith('/zh/')) return 'zh';
+  const clean = normalizePathname(pathname);
+  if (clean === '/zh' || clean.startsWith('/zh/')) return 'zh';
   return 'en';
 }
 
+export function stripLocaleFromPathname(pathname: string): string {
+  const clean = normalizePathname(pathname);
+  if (clean === '/zh') return '/';
+  if (clean.startsWith('/zh/')) return clean.slice(3) || '/';
+  return clean;
+}
+
 export function localePath(locale: Locale, path: string): string {
-  const normalized = path.startsWith('/') ? path : `/${path}`;
+  const raw = path.startsWith('/') ? path : `/${path}`;
+  const normalized = raw.length > 1 && raw.endsWith('/') ? raw.replace(/\/+$/, '') : raw;
   if (locale === i18n.defaultLanguage) return normalized;
   return normalized === '/' ? `/${locale}` : `/${locale}${normalized}`;
+}
+
+export function switchLocalePath(pathname: string, nextLocale: string): string {
+  const targetLocale = resolveLocale(nextLocale);
+  const barePath = stripLocaleFromPathname(pathname);
+  return localePath(targetLocale, barePath);
 }
 
 export const i18nUI = defineI18nUI(i18n, {

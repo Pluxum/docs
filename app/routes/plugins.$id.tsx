@@ -1,6 +1,6 @@
 import type { Route } from './+types/plugins.$id';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useState } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath } from '@/lib/i18n';
@@ -30,7 +30,9 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function ModuleDetail({ loaderData }: Route.ComponentProps) {
-  const { locale, plugin } = loaderData;
+  const { plugin } = loaderData;
+  const { pathname } = useLocation();
+  const locale = localeFromPathname(pathname);
   const isZh = locale === 'zh';
   const [copied, setCopied] = useState(false);
 

@@ -1,6 +1,6 @@
 import type { Route } from './+types/home';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useState, type ReactNode } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath, type Locale } from '@/lib/i18n';
@@ -69,8 +69,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
     {
       name: 'description',
       content: isZh
-        ? '单进程自托管、在线安全装卸模块、双栏流式阅读与一致全栈扩展架构的开源社区论坛。'
-        : 'A modular self-hosted forum with a split-pane reading experience, static module review, and single-process deployment.',
+        ? '单进程自托管、在线安全安装模块、双栏流式阅读的现代开源论坛。'
+        : 'A modular self-hosted forum with split-pane reading, static module review, and single-process deployment.',
     },
   ];
 }
@@ -100,76 +100,60 @@ function CopyButton({ text, locale }: { text: string; locale: Locale }) {
 }
 
 interface FeatureRow {
-  eyebrow: string;
   title: string;
   desc: string;
-  chips: string[];
   visual: ReactNode;
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { locale, modules } = loaderData;
+  const { modules } = loaderData;
+  const { pathname } = useLocation();
+  const locale = localeFromPathname(pathname);
   const isZh = locale === 'zh';
   const [tab, setTab] = useState<'deploy' | 'module'>('deploy');
 
   const features: FeatureRow[] = isZh
     ? [
         {
-          eyebrow: '01 · 社区体验',
-          title: '双栏现代社区体验',
-          desc: '左侧列表、右侧全文沉浸阅读，支持 Markdown 与富文本编辑器、⌘K 全局命令面板及中文分词全文检索。',
-          chips: ['双栏阅读', '⌘K 命令面板', '中文分词检索'],
+          title: '双栏流式阅读',
+          desc: '列表与正文同屏展开，两列侧栏均可按需收起，配合 ⌘K 快速跳转检索。',
           visual: <SplitPaneSearchVisual locale={locale} />,
         },
         {
-          eyebrow: '02 · 安全审查',
-          title: '模块目录与静态安全审查',
-          desc: '确认安装前不执行模块代码；在后台直接审阅能力声明、SQL 迁移差异与 Sigstore 来源证明。',
-          chips: ['零预执行', 'SQL 迁移预览', 'Sigstore 验签'],
+          title: '静态安全审查',
+          desc: '确认前零代码执行，安装前直接查看能力声明、SQL 迁移与 Sigstore 签名。',
           visual: <ModuleReviewVisual locale={locale} />,
         },
         {
-          eyebrow: '03 · 轻量自托管',
-          title: '单进程轻量自托管',
-          desc: 'React Router SSR、Hono API 与模块运行时合为单一 Node.js 进程，一份 compose.yaml 搭配 PostgreSQL、Valkey 与 Caddy 启动。',
-          chips: ['单一镜像', 'PostgreSQL 19', '自动 HTTPS'],
+          title: '单进程自托管',
+          desc: 'SSR、API 与模块运行时合一，一份 compose.yaml 即可上线。',
           visual: <SingleProcessDiagram locale={locale} />,
         },
         {
-          eyebrow: '04 · 全栈扩展',
-          title: '一致的全栈模块架构',
-          desc: '内置与第三方模块共享同一套 TypeScript SDK：UI 插槽、独立页面、独立 PG Schema，以及 Zod 自动生成的后台表单。',
-          chips: ['独立 Schema', 'UI 插槽与页面', 'X25519 密钥加密'],
+          title: '全栈同构模块',
+          desc: 'UI 插槽、独立页面、隔离 Schema 与后台表单共享同一套 SDK。',
           visual: <ModuleArchitectureVisual locale={locale} />,
         },
       ]
     : [
         {
-          eyebrow: '01 · Forum UX',
-          title: 'Split-Pane Modern Forum',
-          desc: 'Read threads beside the feed with a Markdown & rich-text composer, ⌘K command palette, and built-in CJK full-text search.',
-          chips: ['Split-pane stage', '⌘K palette', 'CJK search'],
+          title: 'Split-pane reading',
+          desc: 'Read threads beside the feed with two collapsible columns and ⌘K search.',
           visual: <SplitPaneSearchVisual locale={locale} />,
         },
         {
-          eyebrow: '02 · Static Review',
-          title: 'Safe Module Catalog & Static Review',
-          desc: 'Zero code executes before admin approval. Inspect declared capabilities, SQL migrations, and Sigstore provenance up front.',
-          chips: ['Zero pre-exec', 'SQL diff preview', 'Sigstore verified'],
+          title: 'Static security review',
+          desc: 'Inspect capabilities, SQL migrations, and Sigstore provenance before any code runs.',
           visual: <ModuleReviewVisual locale={locale} />,
         },
         {
-          eyebrow: '03 · Self-Hosting',
-          title: 'Single-Process Self-Hosting',
-          desc: 'One Docker Compose stack runs SSR, API, and the module runtime in a single Node.js process with PostgreSQL, Valkey, and Caddy.',
-          chips: ['Single process', 'PostgreSQL 19', 'Bundled Caddy'],
+          title: 'Single-process self-hosting',
+          desc: 'Run SSR, API, and modules in one Node.js process with a single compose.yaml.',
           visual: <SingleProcessDiagram locale={locale} />,
         },
         {
-          eyebrow: '04 · Architecture',
-          title: 'Extensible Module Architecture',
-          desc: 'Built-in and community modules share one SDK: UI slots, routes, isolated database schemas, and Zod-generated settings forms.',
-          chips: ['Isolated schema', 'Slots & pages', 'X25519 secrets'],
+          title: 'Full-stack modules',
+          desc: 'Extend UI slots, routes, isolated schemas, and admin forms with one SDK.',
           visual: <ModuleArchitectureVisual locale={locale} />,
         },
       ];
@@ -199,8 +183,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <div className="lg:col-span-5 space-y-5">
               <p className="text-base text-fd-muted-foreground leading-relaxed">
                 {isZh
-                  ? '单进程轻量部署，在线安全装卸全栈模块，开箱即享现代双栏阅读与协作体验。'
-                  : 'Install full-stack modules online without rebuilding — combining single-process simplicity with a modern split-pane forum.'}
+                  ? '单进程轻量部署，在线安全装卸全栈模块，开箱即享双栏阅读体验。'
+                  : 'Install full-stack modules online without rebuilding — single-process simplicity with a modern split-pane forum.'}
               </p>
 
               <div className="flex flex-wrap items-center gap-2.5">
@@ -216,14 +200,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 >
                   {isZh ? '开发模块' : 'Build a Module'}
                 </Link>
-                <a
-                  href={linksConfig.community}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-9 items-center justify-center rounded-[2px] px-3 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground transition-colors"
-                >
-                  {isZh ? '在线社区 →' : 'Live Community →'}
-                </a>
               </div>
             </div>
           </div>
@@ -234,61 +210,35 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </div>
         </section>
 
-        {/* Visual Feature Showcase */}
+        {/* Minimalist Visual Feature Showcase */}
         <section className="border-t border-fd-border bg-fd-muted/35">
-          <div className="max-w-7xl mx-auto px-6 py-16 lg:py-24">
-            <div className="max-w-2xl mb-14 lg:mb-16">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-fd-foreground">
-                {isZh ? '为站长与模块开发者设计' : 'Built for operators and module authors'}
-              </h2>
-              <p className="mt-2 text-sm sm:text-base text-fd-muted-foreground">
-                {isZh
-                  ? '清晰架构边界、静态安全审查与单进程运行时。'
-                  : 'Clean architectural boundaries, static security review, and a single-process runtime.'}
-              </p>
-            </div>
-
-            <div className="space-y-14 lg:space-y-20">
-              {features.map((feature, index) => {
-                const visualFirst = index % 2 === 1;
-                return (
+          <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20 space-y-12 lg:space-y-16">
+            {features.map((feature, index) => {
+              const visualFirst = index % 2 === 1;
+              return (
+                <div
+                  key={feature.title}
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center"
+                >
                   <div
-                    key={feature.title}
-                    className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
+                    className={`lg:col-span-4 space-y-2 ${
+                      visualFirst ? 'lg:order-2' : 'lg:order-1'
+                    }`}
                   >
-                    <div
-                      className={`lg:col-span-5 space-y-3.5 ${
-                        visualFirst ? 'lg:order-2' : 'lg:order-1'
-                      }`}
-                    >
-                      <span className="block font-mono text-xs uppercase tracking-[0.1em] text-fd-primary">
-                        {feature.eyebrow}
-                      </span>
-                      <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-fd-foreground">
-                        {feature.title}
-                      </h3>
-                      <p className="text-sm sm:text-base text-fd-muted-foreground leading-relaxed">
-                        {feature.desc}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {feature.chips.map((chip) => (
-                          <span
-                            key={chip}
-                            className="rounded-[2px] border border-fd-border bg-fd-card px-2 py-0.5 font-mono text-[11px] text-fd-muted-foreground"
-                          >
-                            {chip}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className={`lg:col-span-7 ${visualFirst ? 'lg:order-1' : 'lg:order-2'}`}>
-                      {feature.visual}
-                    </div>
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-fd-foreground">
+                      {feature.title}
+                    </h2>
+                    <p className="text-sm sm:text-base text-fd-muted-foreground leading-relaxed">
+                      {feature.desc}
+                    </p>
                   </div>
-                );
-              })}
-            </div>
+
+                  <div className={`lg:col-span-8 ${visualFirst ? 'lg:order-1' : 'lg:order-2'}`}>
+                    {feature.visual}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 
@@ -298,15 +248,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
               <div>
                 <h2 className="text-2xl font-bold tracking-tight text-fd-foreground">
-                  {isZh
-                    ? '几分钟上线，用模块按需扩展'
-                    : 'Deploy in minutes, extend with modules'}
+                  {isZh ? '快速上手' : 'Quickstart'}
                 </h2>
-                <p className="mt-1 text-sm text-fd-muted-foreground">
-                  {isZh
-                    ? '用 Docker Compose 一键启动，或使用 TypeScript 编写全栈模块。'
-                    : 'Start with Docker Compose or scaffold a full-stack module in TypeScript.'}
-                </p>
               </div>
               <div className="inline-flex rounded-[2px] border border-fd-border bg-fd-muted p-0.5 self-start">
                 <button
@@ -318,7 +261,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                       : 'text-fd-muted-foreground hover:text-fd-foreground'
                   }`}
                 >
-                  {isZh ? '快速自托管' : 'Self-host'}
+                  {isZh ? '自托管部署' : 'Self-host'}
                 </button>
                 <button
                   type="button"
@@ -361,15 +304,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 </h2>
                 <p className="mt-1 text-sm text-fd-muted-foreground">
                   {isZh
-                    ? '由静态注册表 registry.pluxum.dev 驱动，所有上架模块均经 provenance 校验与人工审阅。'
-                    : 'Backed by the static registry at registry.pluxum.dev — verified with Sigstore provenance and human review.'}
+                    ? '收录经 Sigstore 签名校验与人工审阅的社区模块。'
+                    : 'Community modules verified with Sigstore provenance and human review.'}
                 </p>
               </div>
               <Link
                 to={localePath(locale, '/plugins')}
                 className="text-sm font-medium text-fd-primary hover:underline underline-offset-4"
               >
-                {isZh ? '浏览模块目录 →' : 'Browse Module Catalog →'}
+                {isZh ? '浏览全部 →' : 'Browse all →'}
               </Link>
             </div>
 

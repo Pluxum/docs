@@ -1,4 +1,5 @@
 import type { Route } from './+types/docs';
+import { useLocation } from 'react-router';
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
 import {
   DocsBody,
@@ -122,7 +123,9 @@ function Content({
 }
 
 export default function Page({ loaderData }: Route.ComponentProps) {
-  const { pageTree, locale, ...page } = useFumadocsLoader(loaderData);
+  const { pageTree, locale: loaderLocale, ...page } = useFumadocsLoader(loaderData);
+  const { pathname } = useLocation();
+  const locale = pathname ? localeFromPathname(pathname) : loaderLocale;
 
   return (
     <DocsLayout

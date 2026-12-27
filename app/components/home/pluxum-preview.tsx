@@ -165,7 +165,7 @@ function getThreads(isZh: boolean): PreviewThread[] {
         unread: true,
         following: true,
         openingBody:
-          '本模块实现了在发言软件里发言。附带侧栏插槽、独立页面、一个专为存“到此一游”准备的独立 PostgreSQL Schema 和 Zod 生成的后台表单，主要用来证明插件系统是真的。',
+          '本模块实现了在发言软件里发言。附带侧栏插槽、独立页面、一个专为存“到此一游”准备的独立 PostgreSQL Schema 和 Zod 生成的后台表单，主要用来证明模块系统是真的。',
         quote: '内置模块和第三方模块走同一套 SDK。亲儿子没有后门，亲儿子对此很有意见。',
         reply: {
           author: 'lin',
@@ -236,7 +236,7 @@ function getThreads(isZh: boolean): PreviewThread[] {
       unread: true,
       following: true,
       openingBody:
-        'This module adds posting to the posting software. It ships a sidebar slot, its own page, a dedicated PostgreSQL schema engineered specifically to store "first post," and a Zod-generated settings form, mainly to prove the plugin system is real.',
+        'This module adds posting to the posting software. It ships a sidebar slot, its own page, a dedicated PostgreSQL schema engineered specifically to store "first post," and a Zod-generated settings form, mainly to prove the module system is real.',
       quote:
         'Built-in and third-party modules use the same SDK. The favorite children get no back door, and have filed a complaint.',
       reply: {

@@ -22,9 +22,9 @@ await harness.close()
 ```
 
 Notes:
-- `startAll()` does not throw if a plugin fails to boot—check `getState(id)` or `getService()` when debugging a `404`.
+- `startAll()` does not throw if a module fails to boot—check `getState(id)` or `getService()` when debugging a `404`.
 - Test your SQL migrations explicitly with `runPluginMigrations` in Vitest.
 
-## Cross-plugin isolation (`@pluxum/sdk/oxlint`)
+## Cross-module isolation (`@pluxum/sdk/oxlint`)
 
-Pluxum ships an Oxlint rule set (`@pluxum/sdk/oxlint`) that prevents plugins from importing another plugin's internal files or `database.ts`. Only root entries and `/types` exports are allowed across plugin boundaries.
+Pluxum ships an Oxlint rule set (`@pluxum/sdk/oxlint`) that prevents modules from importing another module's internal files or `database.ts`. Only root entries and `/types` exports are allowed across module boundaries.

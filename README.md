@@ -1,12 +1,12 @@
 # Pluxum Website & Docs (`pluxum.dev`)
 
-Combined homepage, documentation site, and human-readable plugin directory for [Pluxum](https://github.com/Pluxum/pluxum), built with **Fumadocs + React Router + Vite + Tailwind CSS v4** and deployed statically on **Cloudflare Workers (Static Assets)**.
+Combined homepage, documentation site, and human-readable Module Catalog for [Pluxum](https://github.com/Pluxum/pluxum), built with **Fumadocs + React Router + Vite + Tailwind CSS v4** and deployed statically on **Cloudflare Workers (Static Assets)**.
 
 ## Routes
 
 - `/` & `/zh` — Homepage (English default, Chinese under `/zh`)
-- `/docs/*` & `/zh/docs/*` — Self-hosting guide, Plugins SDK, and Reference
-- `/plugins` & `/plugins/:id` (plus `/zh/plugins*`) — Static plugin directory built from `https://registry.pluxum.dev`
+- `/docs/*` & `/zh/docs/*` — Self-hosting guide, Module SDK, and Reference
+- `/plugins` & `/plugins/:id` (plus `/zh/plugins*`) — Static Module Catalog built from `https://registry.pluxum.dev`
 - `/llms.txt` & `/llms-full.txt` — LLM-ready documentation index and full corpus
 
 ## Development
@@ -24,9 +24,9 @@ pnpm run lint
 pnpm run build
 ```
 
-### Registry data during build
+### Module Catalog data during build
 
-By default, builds fetch live metadata from `https://registry.pluxum.dev` (override with `PLUXUM_REGISTRY_URL`). If the registry is unreachable or `PLUXUM_REGISTRY_OFFLINE=1` is set, the build gracefully falls back to an embedded snapshot.
+By default, builds fetch live metadata from `https://registry.pluxum.dev` (override with `PLUXUM_REGISTRY_URL`). If the catalog is unreachable or `PLUXUM_REGISTRY_OFFLINE=1` is set, the build gracefully falls back to an embedded snapshot.
 
 ## Deployment (Cloudflare Workers Static Assets)
 

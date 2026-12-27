@@ -18,8 +18,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
   const isZh = locale === 'zh';
   const title = `${isZh ? '模块目录' : 'Module Catalog'} | ${appName}`;
   const description = isZh
-    ? '浏览 Pluxum 官方静态注册表中的已审阅模块，查看能力声明与安装方式。'
-    : 'Browse reviewed Pluxum modules published to the official static registry.';
+    ? '浏览 Pluxum 官方模块目录中的已审阅模块，查看能力声明与安装方式。'
+    : 'Browse reviewed modules in the official Pluxum Module Catalog.';
   const ogImage = absoluteUrl(getSiteImageUrl(locale, ['plugins']).url);
 
   return [
@@ -105,8 +105,8 @@ export default function ModuleCatalog({ loaderData }: Route.ComponentProps) {
             </h1>
             <p className="text-sm sm:text-base text-fd-muted-foreground">
               {isZh
-                ? '这里展示官方静态注册表收录的模块。安装时站点会直接从 npm 下载并独立校验 Sigstore provenance 与 SQL 迁移。'
-                : 'Reviewed modules indexed by the static registry. Pluxum downloads tarballs directly from npm and verifies Sigstore provenance independently before install.'}
+                ? '这里展示官方模块目录收录的模块。安装时站点会直接从 npm 下载并独立校验 Sigstore provenance 与 SQL 迁移。'
+                : 'Reviewed modules listed in the Module Catalog. Pluxum downloads tarballs directly from npm and verifies Sigstore provenance independently before install.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">

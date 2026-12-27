@@ -3,7 +3,7 @@ title: 部署 Pluxum
 description: 使用 Docker Compose、内置 Caddy 或自有反向代理部署 Pluxum，并完成备份与升级。
 ---
 
-Pluxum 以单个 Docker 镜像（`ghcr.io/pluxum/pluxum`）运行，将 React Router SSR、Hono API 与插件运行时整合在同一个 Node 进程内，配合 PostgreSQL 与 Valkey 使用。
+Pluxum 以单个 Docker 镜像（`ghcr.io/pluxum/pluxum`）运行，将 React Router SSR、Hono API 与模块运行时整合在同一个 Node 进程内，配合 PostgreSQL 与 Valkey 使用。
 
 **环境要求：** 一台安装了 Docker Compose 的 Linux 主机以及域名（登录 Cookie 启用 `Secure`，必须通过 HTTPS 访问）。默认开箱支持邮箱/密码注册登录，OIDC 为可选项。
 
@@ -23,9 +23,9 @@ curl -fsSL https://raw.githubusercontent.com/Pluxum/pluxum/main/.env.example -o 
 | `POSTGRES_PASSWORD` | 是 | PostgreSQL 随机密码（可用 `openssl rand -hex 24` 生成）。 |
 | `FORUM_ADMIN_SUBJECTS` | 否 | 逗号分隔的 OIDC `sub`，登录时自动授予管理员角色。 |
 | `PLUXUM_STORAGE_S3_*` | 否 | S3 兼容对象存储配置；留空则使用本地磁盘（`/data/storage`）。详见[对象存储](/zh/docs/guide/storage)。 |
-| `PLUXUM_MARKET_URL` | 否 | 插件注册表地址，默认 `https://registry.pluxum.dev`，设为 `none` 可关闭。 |
+| `PLUXUM_MARKET_URL` | 否 | 模块目录地址，默认 `https://registry.pluxum.dev`，设为 `none` 可关闭。 |
 | `PLUXUM_PUBLIC_MARKET` | 否 | 设为 `true` 向所有访客开放只读 `/market` 模块目录页。 |
-| `PLUXUM_SAFETY_LIST_URL`, `PLUXUM_SAFETY_LIST_KEYS` | 否 | 覆盖或关闭签名安全清单。详见[插件安全](/zh/docs/guide/security)。 |
+| `PLUXUM_SAFETY_LIST_URL`, `PLUXUM_SAFETY_LIST_KEYS` | 否 | 覆盖或关闭签名安全清单。详见[模块安全](/zh/docs/guide/security)。 |
 
 ## 2. 启动服务
 
@@ -37,7 +37,7 @@ docker compose --profile caddy up -d
 
 **使用自有反向代理：** 执行 `docker compose up -d`，并将 `PLUXUM_DOMAIN` 通过 HTTPS 反代到 `127.0.0.1:3000`（保留 `Host` 请求头）。
 
-首次启动会自动建 schema 并执行插件迁移，可查看日志确认：
+首次启动会自动建 schema 并执行模块迁移，可查看日志确认：
 
 ```sh
 docker compose logs -f pluxum
@@ -50,7 +50,7 @@ docker compose logs -f pluxum
 - **站点与板块**（`/admin/site`、`/admin/boards/*`）：站名、副标题、品牌视觉、页脚与板块。
 - **用户与角色**（`/admin/users`、`/admin/roles/*`、`/admin/check`）：账号管理、角色权限与生效权限诊断。
 - **模块与密钥**（`/admin/plugins/<id>`）：启停模块、编辑配置以及写入 X25519 加密密钥。
-- **运维操作**（`/admin/ops`）：维护任务、可替换组件选择与插件安全清单状态。
+- **运维操作**（`/admin/ops`）：维护任务、可替换组件选择与模块安全清单状态。
 
 > 如果停用了邮箱登录且 OIDC 异常，可临时设置 `PLUXUM_FORCE_ENABLE_ACCOUNTS=1` 紧急恢复登录。
 
@@ -59,7 +59,7 @@ docker compose logs -f pluxum
 | 数据卷 | 内容 |
 | --- | --- |
 | `postgres-data` | 论坛业务数据、`pluxum.config`、加密后的 `pluxum.secrets`、后台任务 |
-| `pluxum-data` | 本地上传文件（`/data/storage`）、X25519 私钥环、已安装插件（`/data/plugins`） |
+| `pluxum-data` | 本地上传文件（`/data/storage`）、X25519 私钥环、已安装模块（`/data/plugins`） |
 | `valkey-data` | 登录会话（丢失不影响数据，仅需重新登录） |
 
 请定期备份数据库，并将 `PLUXUM_SECRET_KEY_FILE`（默认 `/data/secret-keyring.json`）**分开妥善保管**——缺少对应私钥将无法解密 `pluxum.secrets`：

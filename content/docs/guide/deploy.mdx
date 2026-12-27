@@ -3,7 +3,7 @@ title: Deploying Pluxum
 description: Run Pluxum with Docker Compose, bundled Caddy or your own reverse proxy, backups, and upgrades.
 ---
 
-Pluxum runs as a single Docker image (`ghcr.io/pluxum/pluxum`) combining React Router SSR, the Hono API, and the plugin runtime in one Node process, alongside PostgreSQL and Valkey.
+Pluxum runs as a single Docker image (`ghcr.io/pluxum/pluxum`) combining React Router SSR, the Hono API, and the module runtime in one Node process, alongside PostgreSQL and Valkey.
 
 **Requirements:** a Linux host with Docker Compose and a domain (HTTPS is required because sign-in cookies are `Secure`). Email/password sign-up works out of the box; OIDC is optional.
 
@@ -23,9 +23,9 @@ Edit `.env`:
 | `POSTGRES_PASSWORD` | Yes | Random password for PostgreSQL (`openssl rand -hex 24`). |
 | `FORUM_ADMIN_SUBJECTS` | No | Comma-separated OIDC `sub` IDs granted the admin role on sign-in. |
 | `PLUXUM_STORAGE_S3_*` | No | S3-compatible upload storage. Omit to use local disk (`/data/storage`). See [Object Storage](/docs/guide/storage). |
-| `PLUXUM_MARKET_URL` | No | Plugin registry URL. Defaults to `https://registry.pluxum.dev`; set `none` to disable. |
-| `PLUXUM_PUBLIC_MARKET` | No | Set `true` to expose a public read-only `/market` catalogue to all visitors. |
-| `PLUXUM_SAFETY_LIST_URL`, `PLUXUM_SAFETY_LIST_KEYS` | No | Override or disable the signed safety list. See [Plugin Security](/docs/guide/security). |
+| `PLUXUM_MARKET_URL` | No | Module Catalog URL. Defaults to `https://registry.pluxum.dev`; set `none` to disable. |
+| `PLUXUM_PUBLIC_MARKET` | No | Set `true` to expose a public read-only Module Catalog at `/market`. |
+| `PLUXUM_SAFETY_LIST_URL`, `PLUXUM_SAFETY_LIST_KEYS` | No | Override or disable the signed safety list. See [Module Security](/docs/guide/security). |
 
 ## 2. Start
 
@@ -37,7 +37,7 @@ docker compose --profile caddy up -d
 
 **Behind your own reverse proxy:** run `docker compose up -d` and proxy `PLUXUM_DOMAIN` over HTTPS to `127.0.0.1:3000`, preserving the `Host` header.
 
-First boot creates schemas and runs plugin migrations. Watch progress with:
+First boot creates schemas and runs module migrations. Watch progress with:
 
 ```sh
 docker compose logs -f pluxum
@@ -50,7 +50,7 @@ Administration lives at `https://<PLUXUM_DOMAIN>/admin` (requires `admin.access`
 - **Site & boards** (`/admin/site`, `/admin/boards/*`): site name, tagline, branding, footer, and boards.
 - **Users & roles** (`/admin/users`, `/admin/roles/*`, `/admin/check`): accounts, roles, permissions, and effective-permission checks.
 - **Modules & secrets** (`/admin/plugins/<id>`): toggle modules, edit Zod-backed config, and store X25519-encrypted secrets (SMTP password, OIDC client secret, etc.).
-- **Operations** (`/admin/ops`): maintenance tasks, replaceable-component selection, and the plugin safety list.
+- **Operations** (`/admin/ops`): maintenance tasks, replaceable-component selection, and the module safety list.
 
 > If you disable email/password login and lose OIDC access, set `PLUXUM_FORCE_ENABLE_ACCOUNTS=1` temporarily to regain sign-in.
 
@@ -59,7 +59,7 @@ Administration lives at `https://<PLUXUM_DOMAIN>/admin` (requires `admin.access`
 | Volume | Contents |
 | --- | --- |
 | `postgres-data` | Forum data, `pluxum.config`, encrypted `pluxum.secrets`, jobs |
-| `pluxum-data` | Local uploads (`/data/storage`), X25519 keyring, installed plugins (`/data/plugins`) |
+| `pluxum-data` | Local uploads (`/data/storage`), X25519 keyring, installed modules (`/data/plugins`) |
 | `valkey-data` | Sign-in sessions (safe to lose; only signs users out) |
 
 Back up PostgreSQL and store `PLUXUM_SECRET_KEY_FILE` (default `/data/secret-keyring.json`) **separately**—rows in `pluxum.secrets` cannot be decrypted without the matching private key:

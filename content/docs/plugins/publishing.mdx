@@ -1,11 +1,11 @@
 ---
-title: Publishing & Listing in the Registry
-description: Publish your plugin to npm with Sigstore provenance and list it in Pluxum/registry.
+title: Publishing & Listing in the Module Catalog
+description: Publish your module to npm with Sigstore provenance and list it in the Module Catalog.
 ---
 
-The official Pluxum plugin registry lives at [`Pluxum/registry`](https://github.com/Pluxum/registry) and publishes static metadata to `https://registry.pluxum.dev` (human-readable catalogue at [/plugins](/plugins)).
+The official Pluxum Module Catalog is maintained in [`Pluxum/registry`](https://github.com/Pluxum/registry), which publishes static metadata to `https://registry.pluxum.dev`. Browse it at [pluxum.dev/plugins](/plugins).
 
-The registry stores **no tarballs and runs no backend**: Pluxum downloads packages directly from npm and verifies integrity and provenance independently.
+The Module Catalog stores **no tarballs and runs no backend**: Pluxum downloads packages directly from npm and verifies integrity and provenance independently.
 
 ## 1. Publish to npm with provenance
 
@@ -24,9 +24,9 @@ npm publish --provenance --access public
 ## 2. Submit a PR to `Pluxum/registry`
 
 1. Fork [`Pluxum/registry`](https://github.com/Pluxum/registry).
-2. Add `packages/<your-plugin-id>.json` with your npm package name, numeric GitHub `repositoryId` and `ownerId` (from provenance), `repositoryUrl`, and initial `approved` version entry.
+2. Add `packages/<your-module-id>.json` with your npm package name, numeric GitHub `repositoryId` and `ownerId` (from provenance), `repositoryUrl`, and initial `approved` version entry.
 3. Open a Pull Request. The automated review workflow downloads the tarball, verifies Sigstore provenance, inspects declared capabilities and SQL migrations, checks OSV advisories, and posts a review report.
-4. Once a maintainer merges the PR, the publish workflow updates `registry.pluxum.dev` and the public directory on `pluxum.dev/plugins`.
+4. Once a maintainer merges the PR, the publish workflow updates `registry.pluxum.dev` and the public Module Catalog on `pluxum.dev/plugins`.
 
 ## Automatic updates vs. manual review
 

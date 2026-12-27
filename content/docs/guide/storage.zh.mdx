@@ -7,7 +7,7 @@ description: 配置本地磁盘或 S3 兼容对象存储，并了解对象键前
 
 ## 对象键布局
 
-- **当前规范（带前缀）**：`RuntimeStorageManager.forPlugin('attachments')` 会将所有新对象写入插件 ID 前缀下：
+- **当前规范（带前缀）**：`RuntimeStorageManager.forPlugin('attachments')` 会将所有新对象写入模块 ID 前缀下：
   - `attachments/avatars/<userId>/<uuid>.<ext>`
   - `attachments/attachments/<uuid>/<filename>`
 - **旧版兼容（无前缀）**：历史对象位于 `avatars/...` 与 `attachments/<uuid>/...`。启用 `legacyObjectCompat`（`attachments` 默认开启）后，`get`/`exists` 会先尝试带前缀的键，未命中时回退至主存储桶中的无前缀键；`delete` 在未设置 `readOnly` 时会同时删除两者。

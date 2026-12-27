@@ -56,10 +56,10 @@ defineWebPlugins({
 })
 ```
 
-If multiple enabled plugins replace the same component, admins pick the active winner in `/admin/ops`.
+If multiple enabled modules replace the same component, admins pick the active winner in `/admin/ops`.
 
 ## Styles & hydration
 
-- Wrap plugin CSS in `@layer plugin` and never include Tailwind preflight or bare global selectors.
-- Keep browser-only state gated until hydration completes so Suspense boundaries across plugins do not re-suspend.
-- After plugin set changes, Pluxum signals clients via `X-Pluxum-Plugin-Epoch` to perform a full reload on the next navigation.
+- Wrap module CSS in `@layer plugin` and never include Tailwind preflight or bare global selectors.
+- Keep browser-only state gated until hydration completes so Suspense boundaries across modules do not re-suspend.
+- After module set changes, Pluxum signals clients via `X-Pluxum-Plugin-Epoch` to perform a full reload on the next navigation.

@@ -1,9 +1,9 @@
 ---
 title: 欢迎使用 Pluxum
-description: 基于 Node.js、PostgreSQL 与 Valkey 构建的模块化、插件优先自托管论坛。
+description: 基于 Node.js、PostgreSQL 与 Valkey 构建的模块化自托管论坛。
 ---
 
-Pluxum 是一款为自托管设计的开源论坛产品：内置功能与第三方扩展共享同一套插件运行时。它以单个 Node.js 进程运行，支持在管理后台在线安装经审阅的 npm 插件而无需重新构建，并提供前后端一体化的扩展能力。
+Pluxum 是一款为自托管设计的开源论坛产品：内置功能与第三方扩展共享同一套模块运行时。它以单个 Node.js 进程运行，支持在管理后台在线安装经审阅的 npm 模块而无需重新构建，并提供前后端一体化的扩展能力。
 
 <Cards>
   <Card
@@ -12,13 +12,13 @@ Pluxum 是一款为自托管设计的开源论坛产品：内置功能与第三�
     href="/zh/docs/guide"
   />
   <Card
-    title="插件开发（SDK）"
-    description="基于 @pluxum/sdk 构建全栈插件：独立 PostgreSQL Schema、Zod 配置表单、UI 插槽与页面。"
+    title="模块开发（SDK）"
+    description="基于 @pluxum/sdk 构建全栈模块：独立 PostgreSQL Schema、Zod 配置表单、UI 插槽与页面。"
     href="/zh/docs/plugins"
   />
   <Card
     title="参考手册"
-    description="查阅前端共享模块、多语言规范、Design Tokens 与私有注册表搭建。"
+    description="查阅前端共享依赖、多语言规范、Design Tokens 与自建模块目录。"
     href="/zh/docs/reference"
   />
   <Card
@@ -32,4 +32,4 @@ Pluxum 是一款为自托管设计的开源论坛产品：内置功能与第三�
 
 - **单进程架构**：React Router SSR、Hono API 与 `@pluxum/runtime` 运行在同一 Node（`>= 24`）进程中，搭配 PostgreSQL 19 与 Valkey。
 - **供应链安全**：服务器不执行 `npm install` 或生命周期脚本；管理员在启用前可审阅能力声明与 SQL，并由 Sigstore provenance 验签与 Ed25519 签名安全清单提供保障。
-- **许可证**：主程序、运行时与内置插件采用 **AGPL-3.0**；`@pluxum/domain`、`@pluxum/sdk`、`@pluxum/ui` 与插件模板采用 **MIT**。
+- **许可证**：主程序、运行时与内置模块采用 **AGPL-3.0**；`@pluxum/domain`、`@pluxum/sdk`、`@pluxum/ui` 与模块模板采用 **MIT**。

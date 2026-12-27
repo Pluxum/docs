@@ -1,11 +1,11 @@
 ---
-title: 共享模块与 Design Tokens
-description: 通过 import map 共享的前端模块清单，以及插件的 CSS 样式规范。
+title: 共享依赖与 Design Tokens
+description: 通过 import map 共享的前端依赖清单，以及模块的 CSS 样式规范。
 ---
 
-## 前端共享模块
+## 前端共享依赖
 
-为确保 SSR 与浏览器端共享同一份 React、路由、多语言与查询上下文实例，宿主会通过 `<script type="importmap">`（`FRONTEND_SHARED_MODULES`）共享以下模块：
+为确保 SSR 与浏览器端共享同一份 React、路由、多语言与查询上下文实例，宿主会通过 `<script type="importmap">`（`FRONTEND_SHARED_MODULES`）共享以下包：
 
 - `react`
 - `react/jsx-runtime`
@@ -19,8 +19,8 @@ description: 通过 import map 共享的前端模块清单，以及插件的 CSS
 - `@tanstack/react-query`
 - `@tiptap/core`
 
-其余依赖请直接打包进插件自身的 `dist/` 产物中，以免不同插件之间的传递依赖版本发生冲突。
+其余依赖请直接打包进模块自身的 `dist/` 产物中，以免不同模块之间的传递依赖版本发生冲突。
 
 ## Design Tokens 与主题
 
-Pluxum 1.0 采用基于亮度语义的 CSS Design Tokens（`--c-page`、`--c-sunken`、`--c-panel`、`--c-control`、`--c-line`、`--c-text`、`--c-text-strong`、`--c-text-weak`、`--c-accent` 及各类状态色），确保所有主题（Nord、Dusk、Frost、Sand）都能在核心界面与插件 UI 间自动生效，无需针对单个组件编写覆盖样式。
+Pluxum 1.0 采用基于亮度语义的 CSS Design Tokens（`--c-page`、`--c-sunken`、`--c-panel`、`--c-control`、`--c-line`、`--c-text`、`--c-text-strong`、`--c-text-weak`、`--c-accent` 及各类状态色），确保所有主题（Nord、Dusk、Frost、Sand）都能在核心界面与模块 UI 间自动生效，无需针对单个组件编写覆盖样式。

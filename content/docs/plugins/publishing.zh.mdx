@@ -3,9 +3,9 @@ title: 发布与上架模块目录
 description: 携带 Sigstore provenance 发布至 npm，并提交上架到 Pluxum/registry。
 ---
 
-Pluxum 官方模块注册表托管于 [`Pluxum/registry`](https://github.com/Pluxum/registry)，并将静态元数据发布到 `https://registry.pluxum.dev`（面向用户的浏览页面见[模块目录](/zh/plugins)）。
+Pluxum 官方模块目录托管于 [`Pluxum/registry`](https://github.com/Pluxum/registry)，并将静态元数据发布到 `https://registry.pluxum.dev`（面向用户的浏览页面见[模块目录](/zh/plugins)）。
 
-注册表**不存储压缩包，也不运行后端服务**：Pluxum 会直接从 npm 下载模块包，并独立校验完整性与来源证明（provenance）。
+模块目录**不存储压缩包，也不运行后端服务**：Pluxum 会直接从 npm 下载模块包，并独立校验完整性与来源证明（provenance）。
 
 ## 1. 携带 provenance 发布到 npm
 
@@ -24,7 +24,7 @@ npm publish --provenance --access public
 ## 2. 向 `Pluxum/registry` 提交 PR
 
 1. Fork [`Pluxum/registry`](https://github.com/Pluxum/registry)。
-2. 新增 `packages/<your-plugin-id>.json`，填写 npm 包名、来自 provenance 的 GitHub 数字 `repositoryId` 与 `ownerId`、`repositoryUrl`，以及初始 `approved` 版本条目。
+2. 新增 `packages/<your-module-id>.json`，填写 npm 包名、来自 provenance 的 GitHub 数字 `repositoryId` 与 `ownerId`、`repositoryUrl`，以及初始 `approved` 版本条目。
 3. 提交 Pull Request。自动化审核工作流会下载压缩包、校验 Sigstore provenance、检查声明的能力与 SQL 迁移、查询 OSV 安全公告，并生成审核报告。
 4. 维护者合并 PR 后，发布工作流会更新 `registry.pluxum.dev` 以及 `pluxum.dev` 上的公开[模块目录](/zh/plugins)。
 

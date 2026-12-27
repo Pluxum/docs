@@ -1,9 +1,9 @@
 ---
-title: Self-Hosting a Plugin Registry
-description: Run your own static plugin catalogue and Ed25519-signed safety list.
+title: Self-Hosting a Module Catalog
+description: Run your own static Module Catalog and Ed25519-signed safety list.
 ---
 
-The official registry ([`Pluxum/registry`](https://github.com/Pluxum/registry)) is completely static—GitHub Actions builds `index.json`, `plugins/<id>.json`, and `safety-list.jws` and deploys them to Cloudflare Workers Static Assets with zero backend servers.
+The official Module Catalog ([`Pluxum/registry`](https://github.com/Pluxum/registry)) is completely static—GitHub Actions builds `index.json`, `plugins/<id>.json`, and `safety-list.jws` and deploys them to Cloudflare Workers Static Assets with zero backend servers.
 
 ## Setup steps
 
@@ -13,7 +13,7 @@ The official registry ([`Pluxum/registry`](https://github.com/Pluxum/registry)) 
    node scripts/safety-list-key.mjs <kid>
    ```
 3. Store the private key in your GitHub Actions secrets and deploy the built `dist/` directory to any static host (Cloudflare Workers Static Assets, GitHub Pages, S3/R2, or Caddy).
-4. Point your Pluxum instance to your registry via `.env`:
+4. Point your Pluxum instance to your Module Catalog via `.env`:
    ```sh
    PLUXUM_MARKET_URL=https://registry.example.com
    PLUXUM_SAFETY_LIST_URL=https://registry.example.com/safety-list.jws
@@ -24,6 +24,6 @@ The official registry ([`Pluxum/registry`](https://github.com/Pluxum/registry)) 
 
 | Path | Description |
 | --- | --- |
-| `GET /index.json` | Full catalogue index (`format: 1`, `generatedAt`, `items`) |
-| `GET /plugins/<id>.json` | Plugin detail, capabilities, version list, advisories, and sanitized README HTML |
+| `GET /index.json` | Full catalog index (`format: 1`, `generatedAt`, `items`) |
+| `GET /plugins/<id>.json` | Module detail, capabilities, version list, advisories, and sanitized README HTML |
 | `GET /safety-list.jws` | Ed25519-signed safety list (`application/jose`) |

@@ -7,7 +7,7 @@ Object storage is managed by `RuntimeStorageManager` in `@pluxum/runtime`.
 
 ## Key layout
 
-- **Current (prefixed):** `RuntimeStorageManager.forPlugin('attachments')` writes all new objects under the plugin ID prefix:
+- **Current (prefixed):** `RuntimeStorageManager.forPlugin('attachments')` writes all new objects under the module ID prefix:
   - `attachments/avatars/<userId>/<uuid>.<ext>`
   - `attachments/attachments/<uuid>/<filename>`
 - **Legacy (unprefixed):** older objects live at `avatars/...` and `attachments/<uuid>/...`. When `legacyObjectCompat` is enabled (default for `attachments`), `get`/`exists` try the prefixed key first and fall back to the unprefixed key on the primary bucket; `delete` removes both unless `readOnly` is set.

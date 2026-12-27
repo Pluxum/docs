@@ -10,7 +10,7 @@ description: 使用 this.ctx、Zod 4 后台表单、加密密钥、sudo 校验�
 | `log` | 结构化 pino 日志记录器（报错时自动脱敏 SQL 参数）。 |
 | `db` | 限定在 `plugin_<id>` 内的 Drizzle 句柄。在 `db.transaction` 内部必须通过 `tx` 执行查询。 |
 | `secrets` | 基于 X25519 JWE 的加密 KV 存储（`get`、`set`、`delete`）。 |
-| `storage` | 限定在 `<plugin id>/` 前缀下的对象存储。 |
+| `storage` | 限定在 `<module id>/` 前缀下的对象存储。 |
 | `cache`、`rates`、`redis` | 缓存、滑动窗口限流器以及可选的 Valkey/Redis 客户端。 |
 | `http.fetch` | 内置 SSRF 防护与安全跨域重定向的出站 HTTP 客户端。 |
 | `jobs` | `memoryEvery`、持久化 `every`（pg-boss UTC cron，必须幂等）以及 `work` + `enqueue`。 |

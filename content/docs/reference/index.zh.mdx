@@ -5,18 +5,18 @@ description: 官方 @pluxum npm 包清单、许可证与版本兼容策略。
 
 ## 官方发布包
 
-只有 4 个基础包发布到 npm，内置论坛插件随主程序镜像发布并标记为 `private`。
+只有 4 个基础包发布到 npm，内置论坛模块随主程序镜像发布并标记为 `private`。
 
 | 包名 | 许可证 | 职责 |
 | --- | --- | --- |
 | `@pluxum/domain` | MIT | 共享 DTO、权限定义、多语言工具、错误与通知键 |
 | `@pluxum/sdk` | MIT | `definePlugin`、`pluginSchema`、`defineWebPlugins`、`pluxumPackPlugin`、`@pluxum/sdk/oxlint` |
 | `@pluxum/ui` | MIT | 共享 UI 组件封装与格式化工具 |
-| `@pluxum/runtime` | AGPL-3.0 | 插件加载器、生命周期、迁移、密钥、任务队列、存储与测试脚手架 |
+| `@pluxum/runtime` | AGPL-3.0 | 模块加载器、生命周期、迁移、密钥、任务队列、存储与测试脚手架 |
 
 ## 版本兼容承诺
 
 自 **1.0** 起：
 - 破坏性变更只进入大版本（Major）。
 - 废弃接口至少保留一个小版本并给出警告。
-- 前台共享模块升大版本时，SDK 同步升大版本。
+- 前台共享依赖升大版本时，SDK 同步升大版本。

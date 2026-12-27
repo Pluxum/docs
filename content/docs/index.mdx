@@ -1,9 +1,9 @@
 ---
 title: Welcome to Pluxum
-description: A modular, plugin-first self-hosted forum powered by Node.js, PostgreSQL, and Valkey.
+description: A modular, self-hosted forum powered by Node.js, PostgreSQL, and Valkey.
 ---
 
-Pluxum is a self-hosted forum platform designed so built-in features and third-party extensions share the exact same plugin runtime. Run it as a single Node.js process, install reviewed npm plugins online without rebuilding, and customize both server and frontend cleanly.
+Pluxum is a self-hosted forum platform designed so built-in features and third-party extensions share the exact same module runtime. Run it as a single Node.js process, install reviewed npm modules online without rebuilding, and customize both server and frontend cleanly.
 
 <Cards>
   <Card
@@ -12,18 +12,18 @@ Pluxum is a self-hosted forum platform designed so built-in features and third-p
     href="/docs/guide"
   />
   <Card
-    title="Plugins SDK"
-    description="Build full-stack plugins with isolated PostgreSQL schemas, Zod config forms, UI slots, and pages."
+    title="Module SDK"
+    description="Build full-stack modules with isolated PostgreSQL schemas, Zod config forms, UI slots, and pages."
     href="/docs/plugins"
   />
   <Card
     title="Reference"
-    description="Shared frontend modules, i18n conventions, design tokens, and self-hosting a private registry."
+    description="Shared frontend dependencies, i18n conventions, design tokens, and self-hosting your own Module Catalog."
     href="/docs/reference"
   />
   <Card
-    title="Plugin Directory"
-    description="Browse reviewed plugins published to registry.pluxum.dev with declared capabilities and install info."
+    title="Module Catalog"
+    description="Browse reviewed modules published to registry.pluxum.dev with declared capabilities and install info."
     href="/plugins"
   />
 </Cards>
@@ -32,4 +32,4 @@ Pluxum is a self-hosted forum platform designed so built-in features and third-p
 
 - **Single-process architecture**: React Router SSR, Hono API, and `@pluxum/runtime` run in one Node (`>= 24`) process alongside PostgreSQL 19 and Valkey.
 - **Supply-chain safety**: No `npm install` or lifecycle scripts run on your server. Admins review capabilities and SQL before enabling, backed by Sigstore provenance verification and an Ed25519-signed safety list.
-- **Licensing**: Core, runtime, and built-in plugins are licensed under **AGPL-3.0**. `@pluxum/domain`, `@pluxum/sdk`, `@pluxum/ui`, and plugin templates are licensed under **MIT**.
+- **Licensing**: Core, runtime, and built-in modules are licensed under **AGPL-3.0**. `@pluxum/domain`, `@pluxum/sdk`, `@pluxum/ui`, and module templates are licensed under **MIT**.

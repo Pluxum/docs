@@ -1,6 +1,6 @@
 ---
 title: Internationalization (i18n)
-description: Locale negotiation, translating plugins, writing UI strings, and adding a language.
+description: Locale negotiation, translating modules, writing UI strings, and adding a language.
 ---
 
 Pluxum uses [Lingui](https://lingui.dev) for frontend and system strings, with Simplified Chinese (`zh-CN`) and English (`en`) out of the box. Supported locales are defined once, in `LOCALES` in `packages/domain/src/locales.ts`.
@@ -13,7 +13,7 @@ Pluxum uses [Lingui](https://lingui.dev) for frontend and system strings, with S
 
 During SSR, Pluxum creates a **per-render `I18n` instance** so locales never leak across concurrent requests. Never use the global `i18n` singleton on the server.
 
-## Translating an external plugin
+## Translating an external module
 
 Put one compiled Lingui catalog per locale in `locales/<locale>.json`, either written by hand or produced by `lingui compile --namespace json`:
 
@@ -33,9 +33,9 @@ const { _ } = useLingui() // from '@lingui/react'
 return <h2>{_('guestbook.title')}</h2>
 ```
 
-- Prefix message IDs with your plugin ID. All catalogs are merged, and the forum's own wording wins a conflict.
+- Prefix message IDs with your module ID. All catalogs are merged, and the forum's own wording wins a conflict.
 - Missing messages follow `localeFallbackChain(locale)`, for example `ja → en → zh-CN`.
-- The plugin name shown to admins comes from `pluxum.title` in `package.json`: `{ "zh-CN": "留言板", "en": "Guestbook" }`.
+- The module name shown to admins comes from `pluxum.title` in `package.json`: `{ "zh-CN": "留言板", "en": "Guestbook" }`.
 - Config form fields show their `title` and `description` to `zh-CN` visitors. Add other languages with `x-i18n`:
 
 ```ts
@@ -47,7 +47,7 @@ z.string().meta({
 
 ## Writing UI strings
 
-This section and the ones below are for work on Pluxum itself, including built-in plugins. Source strings are written in Simplified Chinese and double as message IDs, so an untranslated entry falls back to `zh-CN`.
+This section and the ones below are for work on Pluxum itself, including built-in modules. Source strings are written in Simplified Chinese and double as message IDs, so an untranslated entry falls back to `zh-CN`.
 
 ```tsx
 import { Trans, useLingui } from '@lingui/react/macro'
@@ -81,7 +81,7 @@ Use concise US English (`Color`, `Canceled`), sentence case for UI copy, and ICU
 
 | Chinese | English | Avoid |
 | --- | --- | --- |
-| `模块` | Module / Modules | Plugin in UI copy |
+| `模块` | Module / Modules | Plugin |
 | `主题` | Thread / Threads (Theme for colors) | Topic |
 | `话题` (tags) | Topic / Topics | |
 | `动态` | Note / Notes | |
@@ -104,6 +104,6 @@ Lingui config, `Accept-Language` negotiation, `LocaleSwitcher`, date formatting,
 
 - **Operator-defined content.** Helpers in `packages/domain/src/locales.ts` (`LocalizedStrings`, `pickLocalizedFields`, and friends) store optional translations next to the default fields: `categories.i18n` and `roles.i18n` in the database, plus `locale-group` fields in site, footer, and OIDC config.
 - **API projection.** `localizeBody` in `apps/web/app/lib/notices.ts` projects translations onto public API responses. Admin calls pass `projectContent: false` so forms always edit the raw base values.
-- **System catalogs.** Permission labels, plugin config schemas, and command palette items check plugin `labelI18n` / `x-i18n` overrides first, then static `msg` descriptors, then the raw text.
+- **System catalogs.** Permission labels, module config schemas, and command palette items check module `labelI18n` / `x-i18n` overrides first, then static `msg` descriptors, then the raw text.
 - **API errors and notifications.** Errors carry `{ code, message, key, params }` (`packages/domain/src/errors.ts`) and are worded in `packages/ui/src/api-errors.ts`. Notifications carry `titleKey` and `titleParams` (`packages/domain/src/notices.ts`), worded in `apps/web/app/lib/notices.ts` for the web and `plugins/notifications/src/mail/templates.ts` for email and push.
 - **Email and Web Push.** Mail templates are stored under `templates.<locale>`. Account emails use the request's locale, and digests and Web Push localize site and category names along `localeFallbackChain`.

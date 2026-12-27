@@ -1,9 +1,9 @@
 ---
-title: Writing a Plugin
+title: Writing a Module
 description: Package layout, manifest conventions, and your first definePlugin class.
 ---
 
-Built-in plugins and external npm plugins share the exact same `definePlugin` API and loader. For a complete minimal example covering tables, actions, slots, pages, styles, and locales, see [`Pluxum/plugin-guestbook`](https://github.com/Pluxum/plugin-guestbook) (also listed in the [Plugin Directory](/plugins/guestbook)).
+Built-in modules and external npm modules share the exact same `definePlugin` API and loader. For a complete minimal example covering tables, actions, slots, pages, styles, and locales, see [`Pluxum/plugin-guestbook`](https://github.com/Pluxum/plugin-guestbook) (also listed in the [Module Catalog](/plugins/guestbook)).
 
 ## Package layout
 
@@ -11,10 +11,10 @@ Built-in plugins and external npm plugins share the exact same `definePlugin` AP
 | --- | --- |
 | `package.json` | Package metadata, `exports` (`./src/index.ts` in dev, `dist` in prod), `migrations`, and `pluxum` manifest |
 | `tsconfig.json` | TypeScript config (`jsx: "react-jsx"` if shipping `./web`) |
-| `tsdown.config.ts` | Bundles server (and optional `./web`) with shared host modules excluded |
+| `tsdown.config.ts` | Bundles server (and optional `./web`) with shared host dependencies excluded |
 | `migrations/*.sql` | Forward-only PostgreSQL migrations scoped to `plugin_<id>` |
 
-Declare the plugin manifest in `package.json`:
+Declare the module manifest in `package.json`:
 
 ```json
 {
@@ -30,7 +30,7 @@ Declare the plugin manifest in `package.json`:
 - `engine`: required `PLUGIN_API_VERSION` semver range from `@pluxum/sdk`.
 - Relative imports inside `src/` should use explicit extensions (e.g. `'./database.ts'`).
 
-## Defining the plugin class
+## Defining the module class
 
 ```ts
 import { definePlugin } from '@pluxum/sdk'
@@ -42,7 +42,7 @@ const BannerConfig = z.object({
   message: z.string().default('Welcome to our community!').meta({ title: 'Banner message' }),
 })
 
-export default class BannerPlugin extends definePlugin({
+export default class BannerModule extends definePlugin({
   id: 'banner',
   inject: ['forum', 'api'],
   config: BannerConfig,
@@ -64,7 +64,7 @@ export default class BannerPlugin extends definePlugin({
 
 ## Core rules
 
-- **Services & dependencies:** Core services include `forum`, `auth`, `api`, and `posts`. Use `optional: [...]` for optional dependencies. When a provider restarts or stops, dependent plugins cascade-restart automatically.
+- **Services & dependencies:** Core services include `forum`, `auth`, `api`, and `posts`. Use `optional: [...]` for optional dependencies. When a provider restarts or stops, dependent modules cascade-restart automatically.
 - **Public API:** Return a plain object from `setup()`, never `this`.
 - **Automatic cleanup:** Any injected `register*` returning a disposer and all `ctx.jobs` are auto-disposed on stop. Register custom resources via `this.ctx.onDispose(...)`.
-- **Strict isolation:** Never import another plugin's internal files or `database.ts`—only use injected services and root/`/types` exports (enforced by `@pluxum/sdk/oxlint`).
+- **Strict isolation:** Never import another module's internal files or `database.ts`—only use injected services and root/`/types` exports (enforced by `@pluxum/sdk/oxlint`).

@@ -141,7 +141,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           visual: <SingleProcessDiagram locale={locale} />,
         },
         {
-          title: '插件生态™',
+          title: '模块生态™',
           desc: '插槽、路由、独立 Schema、Zod 后台表单全走同一套 SDK，内置功能也不例外，凭据顺手套层 X25519 防止你截图提 Issue 时把密钥一起开源。生态目前竞争很小，写一个下午就能当头部开发者。',
           visual: <ModuleArchitectureVisual locale={locale} />,
         },
@@ -163,7 +163,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           visual: <SingleProcessDiagram locale={locale} />,
         },
         {
-          title: 'The plugin ecosystem™',
+          title: 'The module ecosystem™',
           desc: "Slots, routes, isolated schemas, and Zod admin forms share one SDK with the built-in features, with X25519 encryption so you're less likely to open-source your API key in a bug screenshot. Competition is light. One afternoon makes you a leading developer.",
           visual: <ModuleArchitectureVisual locale={locale} />,
         },

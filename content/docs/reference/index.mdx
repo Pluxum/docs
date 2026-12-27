@@ -5,18 +5,18 @@ description: Official @pluxum npm packages, licenses, and stability policy.
 
 ## Published packages
 
-Only the four core library packages are published to npm; built-in forum plugins ship inside the main image and remain `private`.
+Only the four core library packages are published to npm; built-in forum modules ship inside the main image and remain `private`.
 
 | Package | License | Purpose |
 | --- | --- | --- |
 | `@pluxum/domain` | MIT | Shared DTOs, permissions, locale helpers, error & notice keys |
 | `@pluxum/sdk` | MIT | `definePlugin`, `pluginSchema`, `defineWebPlugins`, `pluxumPackPlugin`, `@pluxum/sdk/oxlint` |
 | `@pluxum/ui` | MIT | Shared UI components and formatting utilities |
-| `@pluxum/runtime` | AGPL-3.0 | Plugin loader, lifecycle, migrations, secrets, jobs, storage, and test harness |
+| `@pluxum/runtime` | AGPL-3.0 | Module loader, lifecycle, migrations, secrets, jobs, storage, and test harness |
 
 ## Compatibility commitment
 
 Starting at **1.0**:
 - Breaking changes only land in major versions.
 - Deprecated APIs remain functional with warnings for at least one minor release.
-- Major bumps to frontend shared modules bump the SDK major version in lockstep.
+- Major bumps to shared frontend dependencies bump the SDK major version in lockstep.

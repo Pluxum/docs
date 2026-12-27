@@ -3,7 +3,7 @@ title: Database & Migrations
 description: Define isolated PostgreSQL schemas with Drizzle and write forward-only SQL migrations.
 ---
 
-Each plugin owns a dedicated PostgreSQL schema (`plugin_<id>`). Plugins must only read and write their own tables; access core forum records through the injected `forum` service.
+Each module owns a dedicated PostgreSQL schema (`plugin_<id>`). Modules must only read and write their own tables; access core forum records through the injected `forum` service.
 
 ## Defining tables
 
@@ -34,6 +34,6 @@ export const tables = { entries }
   ```
 - Separate statements with `--> statement-breakpoint`.
 - **Never edit a released migration file**—always add a new numbered migration.
-- **Expand before contract:** ensure the previous plugin version can continue running against the new schema so code-only rollbacks stay safe.
-- **Uninstalling preserves data:** uninstalling removes plugin code while keeping its schema, config, and secrets intact.
-- **SQL review:** during installation and registry review, Pluxum scans migration SQL and flags destructive DDL, `DO` blocks, function bodies, and unrecognized statements for explicit admin approval.
+- **Expand before contract:** ensure the previous module version can continue running against the new schema so code-only rollbacks stay safe.
+- **Uninstalling preserves data:** uninstalling removes module code while keeping its schema, config, and secrets intact.
+- **SQL review:** during installation and Module Catalog review, Pluxum scans migration SQL and flags destructive DDL, `DO` blocks, function bodies, and unrecognized statements for explicit admin approval.

@@ -3,7 +3,7 @@ title: 架构概览
 description: 了解 Pluxum 单进程架构与核心组件。
 ---
 
-Pluxum 面向务实的自托管场景：单个 Docker 镜像（`ghcr.io/pluxum/pluxum`）将前台 SSR、HTTP API 与插件运行时整合在一个 Node.js（`>= 24`）进程内，搭配 PostgreSQL 19 与 Valkey 即可上线。
+Pluxum 面向务实的自托管场景：单个 Docker 镜像（`ghcr.io/pluxum/pluxum`）将前台 SSR、HTTP API 与模块运行时整合在一个 Node.js（`>= 24`）进程内，搭配 PostgreSQL 19 与 Valkey 即可上线。
 
 ## 技术栈
 
@@ -11,7 +11,7 @@ Pluxum 面向务实的自托管场景：单个 Docker 镜像（`ghcr.io/pluxum/p
 | --- | --- |
 | 前台与 SSR | React Router + Vite + Tailwind CSS |
 | API 与路由入口 | Hono（与前台共用单进程） |
-| 数据库 | PostgreSQL 19 + Drizzle ORM（每插件独立 `plugin_<id>` Schema） |
+| 数据库 | PostgreSQL 19 + Drizzle ORM（每模块独立 `plugin_<id>` Schema） |
 | 会话与缓存 | Valkey |
 | 校验 | Zod 4 / Standard Schema |
 | 密钥存储 | X25519 JWE 信封加密（私钥文件独立存放，不入库） |

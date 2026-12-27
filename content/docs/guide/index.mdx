@@ -3,7 +3,7 @@ title: Architecture Overview
 description: Understand how Pluxum runs as a single Node.js process with PostgreSQL and Valkey.
 ---
 
-Pluxum is built for pragmatic self-hosting: one Docker image (`ghcr.io/pluxum/pluxum`) combining the SSR frontend, HTTP API, and plugin runtime inside a single Node.js (`>= 24`) process.
+Pluxum is built for pragmatic self-hosting: one Docker image (`ghcr.io/pluxum/pluxum`) combining the SSR frontend, HTTP API, and module runtime inside a single Node.js (`>= 24`) process.
 
 ## Stack
 
@@ -11,7 +11,7 @@ Pluxum is built for pragmatic self-hosting: one Docker image (`ghcr.io/pluxum/pl
 | --- | --- |
 | Web & SSR | React Router + Vite + Tailwind CSS |
 | API & Ingress | Hono mounted in the same Node process |
-| Database | PostgreSQL 19 + Drizzle ORM (`plugin_<id>` schema per plugin) |
+| Database | PostgreSQL 19 + Drizzle ORM (`plugin_<id>` schema per module) |
 | Sessions & Cache | Valkey |
 | Validation | Zod 4 / Standard Schema |
 | Secrets | X25519 JWE envelope encryption with external keyring file |

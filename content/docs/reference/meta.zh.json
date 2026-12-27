@@ -1,6 +1,6 @@
 {
   "title": "参考手册",
-  "description": "基础包、共享模块、多语言与私有注册表",
+  "description": "基础包、共享依赖、多语言与自建模块目录",
   "root": true,
   "pages": ["index", "shared-modules", "i18n", "self-hosted-registry"]
 }

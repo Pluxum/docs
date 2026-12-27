@@ -33,9 +33,9 @@ export async function loader({ params }: Route.LoaderArgs) {
     return generatePluxumOGImage({
       title: isZh ? 'Pluxum 模块目录' : 'Pluxum Module Catalog',
       description: isZh
-        ? '浏览官方静态注册表中的已审阅模块，查看能力声明、SQL 迁移与安装方式。'
-        : 'Browse reviewed modules from the official static registry with capabilities and Sigstore verification.',
-      badge: isZh ? '静态注册表' : 'Registry',
+        ? '浏览官方模块目录中的已审阅模块，查看能力声明、SQL 迁移与安装方式。'
+        : 'Browse reviewed modules in the official Module Catalog with capabilities and Sigstore verification.',
+      badge: isZh ? '模块目录' : 'Module Catalog',
       areaLabel: isZh ? '模块目录' : 'Modules',
       routePath: localePath(locale, '/plugins'),
       footerMeta: 'registry.pluxum.dev',

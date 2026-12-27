@@ -11,7 +11,7 @@ Pluxum 的内置模块与外部 npm 模块使用完全相同的 `definePlugin` A
 | --- | --- |
 | `package.json` | 包元数据、`exports`（开发态为 `./src/index.ts`，生产态为 `dist`）、`migrations` 与 `pluxum` manifest |
 | `tsconfig.json` | TypeScript 配置（包含 `./web` 时需设置 `jsx: "react-jsx"`） |
-| `tsdown.config.ts` | 打包服务端与可选的 `./web` 入口，排除宿主共享模块 |
+| `tsdown.config.ts` | 打包服务端与可选的 `./web` 入口，排除宿主共享依赖 |
 | `migrations/*.sql` | 限定在 `plugin_<id>` Schema 内的仅前向 PostgreSQL 迁移文件 |
 
 在 `package.json` 中声明模块 manifest：
@@ -42,7 +42,7 @@ const BannerConfig = z.object({
   message: z.string().default('欢迎来到社区！').meta({ title: '公告内容' }),
 })
 
-export default class BannerPlugin extends definePlugin({
+export default class BannerModule extends definePlugin({
   id: 'banner',
   inject: ['forum', 'api'],
   config: BannerConfig,

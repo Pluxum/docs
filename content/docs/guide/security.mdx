@@ -20,6 +20,8 @@ Pluxum modules run with full trust inside the host process—there is no sandbox
 
 ## Ed25519-signed safety list
 
+The Module Catalog does not review module code. It flags releases with known problems through this list.
+
 By default, Pluxum polls `https://registry.pluxum.dev/safety-list.jws` at startup and every 6 hours, verifying the signature against built-in Ed25519 keys (online + offline spare). All comparisons happen locally—**Pluxum never reports installed modules**.
 
 | Recall level | Behavior |

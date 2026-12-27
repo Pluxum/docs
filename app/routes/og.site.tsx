@@ -33,8 +33,8 @@ export async function loader({ params }: Route.LoaderArgs) {
     return generatePluxumOGImage({
       title: isZh ? 'Pluxum 模块目录' : 'Pluxum Module Catalog',
       description: isZh
-        ? '浏览官方模块目录中的已审阅模块，查看能力声明、SQL 迁移与安装方式。'
-        : 'Browse reviewed modules in the official Module Catalog with capabilities and Sigstore verification.',
+        ? '浏览官方模块目录，查看能力声明、SQL 迁移与安装方式。'
+        : 'Browse the official Module Catalog with capabilities and Sigstore verification.',
       badge: isZh ? '模块目录' : 'Module Catalog',
       areaLabel: isZh ? '模块目录' : 'Modules',
       routePath: localePath(locale, '/plugins'),
@@ -48,18 +48,10 @@ export async function loader({ params }: Route.LoaderArgs) {
     if (!plugin) throw new Response(undefined, { status: 404 });
 
     const title = pickLocalized(plugin.title, locale, plugin.id);
-    const status = plugin.reviewed
-      ? isZh
-        ? '已审阅'
-        : 'Reviewed'
-      : isZh
-        ? '待审阅'
-        : 'Pending';
-
     return generatePluxumOGImage({
       title,
       description: plugin.description,
-      badge: `v${plugin.version} · ${status}`,
+      badge: `v${plugin.version}`,
       areaLabel: isZh ? '模块' : 'Module',
       routePath: localePath(locale, `/plugins/${plugin.id}`),
       footerMeta: plugin.package,

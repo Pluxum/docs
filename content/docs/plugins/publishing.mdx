@@ -25,9 +25,13 @@ npm publish --provenance --access public
 
 1. Fork [`Pluxum/registry`](https://github.com/Pluxum/registry).
 2. Add `packages/<your-module-id>.json` with your npm package name, numeric GitHub `repositoryId` and `ownerId` (from provenance), `repositoryUrl`, and initial `approved` version entry.
-3. Open a Pull Request. The automated review workflow downloads the tarball, verifies Sigstore provenance, inspects declared capabilities and SQL migrations, checks OSV advisories, and posts a review report.
+3. Open a Pull Request. The automated check workflow downloads the tarball, verifies Sigstore provenance, inspects declared capabilities and SQL migrations, checks OSV advisories, and posts a report.
 4. Once a maintainer merges the PR, the publish workflow updates `registry.pluxum.dev` and the public Module Catalog on `pluxum.dev/plugins`.
 
-## Automatic updates vs. manual review
+## Updates
 
-Subsequent patch/minor releases that keep the same repository, owner, publisher, capabilities, browser code status, clean SQL, and zero unaccepted OSV vulnerabilities are indexed automatically during the 30-minute poll. Releases that expand capabilities or trigger any hold rule open a review PR for manual approval.
+Subsequent patch/minor releases that keep the same repository, owner, publisher, capabilities, browser code status, clean SQL, and zero unaccepted OSV vulnerabilities are listed automatically during the 30-minute poll. Releases that expand capabilities or trigger any other hold rule open a PR, and are listed once a maintainer merges it.
+
+## No review badge, only warnings
+
+The Module Catalog does not label modules as reviewed, and listing one is not a promise about its code. Releases with known problems get a [safety advisory](/docs/guide/security) instead. No advisory only means nobody has reported anything yet.

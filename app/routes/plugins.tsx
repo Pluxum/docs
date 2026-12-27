@@ -4,7 +4,8 @@ import { Link, useLocation } from 'react-router';
 import { useMemo, useState } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath } from '@/lib/i18n';
-import { loadRegistryIndex, pickLocalized, type AdvisoryLevel } from '@/lib/registry';
+import { advisoryBadge } from '@/lib/advisory';
+import { loadRegistryIndex, pickLocalized } from '@/lib/registry';
 import { absoluteUrl, appName, getSiteImageUrl, linksConfig } from '@/lib/shared';
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -18,8 +19,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
   const isZh = locale === 'zh';
   const title = `${isZh ? '模块目录' : 'Module Catalog'} | ${appName}`;
   const description = isZh
-    ? '浏览 Pluxum 官方模块目录中的已审阅模块，查看能力声明与安装方式。'
-    : 'Browse reviewed modules in the official Pluxum Module Catalog.';
+    ? '浏览 Pluxum 官方模块目录，查看能力声明、安全提示与安装方式。'
+    : 'Browse the official Pluxum Module Catalog: capabilities, safety advisories, and install info.';
   const ogImage = absoluteUrl(getSiteImageUrl(locale, ['plugins']).url);
 
   return [
@@ -37,28 +38,6 @@ export function meta({ loaderData }: Route.MetaArgs) {
     { name: 'twitter:description', content: description },
     { name: 'twitter:image', content: ogImage },
   ];
-}
-
-function advisoryBadge(level: AdvisoryLevel, isZh: boolean) {
-  const map: Record<AdvisoryLevel, { label: string; cls: string }> = {
-    abandoned: {
-      label: isZh ? '已停止维护' : 'Abandoned',
-      cls: 'bg-fd-muted text-fd-muted-foreground border-fd-border',
-    },
-    vulnerable: {
-      label: isZh ? '含已知漏洞' : 'Vulnerable',
-      cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30',
-    },
-    blocked: {
-      label: isZh ? '已拦截' : 'Blocked',
-      cls: 'bg-red-500/15 text-red-600 dark:text-red-300 border-red-500/30',
-    },
-    malicious: {
-      label: isZh ? '恶意召回' : 'Malicious',
-      cls: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/40',
-    },
-  };
-  return map[level];
 }
 
 export default function ModuleCatalog({ loaderData }: Route.ComponentProps) {
@@ -105,8 +84,8 @@ export default function ModuleCatalog({ loaderData }: Route.ComponentProps) {
             </h1>
             <p className="text-sm sm:text-base text-fd-muted-foreground">
               {isZh
-                ? '这里展示官方模块目录收录的模块。安装时站点会直接从 npm 下载并独立校验 Sigstore provenance 与 SQL 迁移。'
-                : 'Reviewed modules listed in the Module Catalog. Pluxum downloads tarballs directly from npm and verifies Sigstore provenance independently before install.'}
+                ? '这里展示官方模块目录收录的模块，目录不审代码，出过问题的会标出来。安装时站点会直接从 npm 下载并独立校验 Sigstore provenance 与 SQL 迁移。'
+                : 'Modules are listed without code review, and the ones with known problems are flagged. Pluxum downloads tarballs directly from npm and verifies Sigstore provenance independently before install.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -191,11 +170,6 @@ export default function ModuleCatalog({ loaderData }: Route.ComponentProps) {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-fd-border/70 text-xs">
-                    {item.reviewed && (
-                      <span className="px-2 py-0.5 rounded-[2px] border border-fd-primary/30 bg-fd-primary/10 text-fd-primary font-mono">
-                        {isZh ? '已审阅' : 'Reviewed'}
-                      </span>
-                    )}
                     {item.category && (
                       <span className="px-2 py-0.5 rounded-[2px] bg-fd-muted text-fd-muted-foreground">
                         {item.category}

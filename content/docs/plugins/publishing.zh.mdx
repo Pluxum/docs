@@ -25,9 +25,13 @@ npm publish --provenance --access public
 
 1. Fork [`Pluxum/registry`](https://github.com/Pluxum/registry)。
 2. 新增 `packages/<your-module-id>.json`，填写 npm 包名、来自 provenance 的 GitHub 数字 `repositoryId` 与 `ownerId`、`repositoryUrl`，以及初始 `approved` 版本条目。
-3. 提交 Pull Request。自动化审核工作流会下载压缩包、校验 Sigstore provenance、检查声明的能力与 SQL 迁移、查询 OSV 安全公告，并生成审核报告。
+3. 提交 Pull Request。自动化检查工作流会下载压缩包、校验 Sigstore provenance、检查声明的能力与 SQL 迁移、查询 OSV 安全公告，并生成报告。
 4. 维护者合并 PR 后，发布工作流会更新 `registry.pluxum.dev` 以及 `pluxum.dev` 上的公开[模块目录](/zh/plugins)。
 
-## 自动更新与人工审核
+## 版本更新
 
-后续的 patch/minor 版本若保持相同的仓库、所有者、发布者、能力声明、浏览器代码状态、干净的 SQL 迁移，且没有未接受的 OSV 漏洞，会在每 30 分钟一次的轮询中自动收录。若版本扩展了能力或触发任何拦截规则，则会自动发起 PR 等待人工审核批准。
+后续的 patch/minor 版本若保持相同的仓库、所有者、发布者、能力声明、浏览器代码状态、干净的 SQL 迁移，且没有未接受的 OSV 漏洞，会在每 30 分钟一次的轮询中自动收录。若版本扩展了能力或触发其他拦截规则，则会自动发起 PR，维护者合并后才收录。
+
+## 不打审核标记，只挂警告
+
+模块目录不把任何模块标为“已审核”，收录也不代表对代码做了担保。出过问题的版本会挂上[安全公告](/zh/docs/guide/security)。没有公告只说明还没人报告过问题。

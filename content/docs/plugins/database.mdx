@@ -36,4 +36,4 @@ export const tables = { entries }
 - **Never edit a released migration file**—always add a new numbered migration.
 - **Expand before contract:** ensure the previous module version can continue running against the new schema so code-only rollbacks stay safe.
 - **Uninstalling preserves data:** uninstalling removes module code while keeping its schema, config, and secrets intact.
-- **SQL review:** during installation and Module Catalog review, Pluxum scans migration SQL and flags destructive DDL, `DO` blocks, function bodies, and unrecognized statements for explicit admin approval.
+- **SQL review:** during installation and Module Catalog checks, Pluxum scans migration SQL and flags destructive DDL, `DO` blocks, function bodies, and unrecognized statements for explicit admin approval.

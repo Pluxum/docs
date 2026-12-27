@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath } from '@/lib/i18n';
 import { formatBytes, loadRegistryPlugin, pickLocalized } from '@/lib/registry';
+import { advisoryBadge } from '@/lib/advisory';
 import { absoluteUrl, appName, getSiteImageUrl } from '@/lib/shared';
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -116,11 +117,6 @@ export default function ModuleDetail({ loaderData }: Route.ComponentProps) {
               <span className="text-xs font-mono px-2 py-0.5 rounded-[2px] bg-fd-muted border border-fd-border text-fd-muted-foreground">
                 v{plugin.version}
               </span>
-              {plugin.reviewed && (
-                <span className="text-xs font-mono px-2 py-0.5 rounded-[2px] bg-fd-primary/15 border border-fd-primary/30 text-fd-primary">
-                  {isZh ? '已审阅' : 'Reviewed'}
-                </span>
-              )}
             </div>
             <p className="text-sm font-mono text-fd-muted-foreground">{plugin.package}</p>
             <p className="text-sm sm:text-base text-fd-muted-foreground max-w-2xl">
@@ -266,15 +262,11 @@ export default function ModuleDetail({ loaderData }: Route.ComponentProps) {
                   {plugin.versions.slice(0, 5).map((v) => (
                     <div key={v.version} className="flex items-center justify-between font-mono">
                       <span className="text-fd-foreground">v{v.version}</span>
-                      <span className="text-fd-muted-foreground">
-                        {v.reviewed
-                          ? isZh
-                            ? '已审阅'
-                            : 'reviewed'
-                          : isZh
-                            ? '待审阅'
-                            : 'pending'}
-                      </span>
+                      {v.advisory && (
+                        <span className="text-fd-muted-foreground">
+                          {advisoryBadge(v.advisory, isZh).label}
+                        </span>
+                      )}
                     </div>
                   ))}
                 </div>

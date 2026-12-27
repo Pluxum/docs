@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { useState, type ReactNode } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath, type Locale } from '@/lib/i18n';
+import { advisoryBadge } from '@/lib/advisory';
 import { loadRegistryIndex, pickLocalized } from '@/lib/registry';
 import { absoluteUrl, appName, getSiteImageUrl, linksConfig } from '@/lib/shared';
 import { PluxumPreview } from '@/components/home/pluxum-preview';
@@ -315,8 +316,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 </h2>
                 <p className="mt-1 text-sm text-fd-muted-foreground">
                   {isZh
-                    ? '标了“已审阅”的，是真有个活人睁着眼睛看过，装完大概率不会在深夜偷偷帮你挖矿。这年头需要特别说明一下。'
-                    : '"Reviewed" means an actual living person looked at the code, so it probably won\'t start mining crypto at 3am. These days that needs saying.'}
+                    ? '没人替你读代码。出过事的会挂上牌子，没挂牌子只说明还没出事，装之前自己看一眼。'
+                    : 'Nobody reads the code for you. Modules that caused trouble wear a sign. No sign only means no trouble yet, so look before you install.'}
                 </p>
               </div>
               <Link
@@ -351,9 +352,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                     </p>
                   </div>
                   <div className="flex items-center justify-between text-xs pt-3 border-t border-fd-border/70">
-                    <span className="text-fd-primary font-mono">
-                      {item.reviewed ? (isZh ? '已审阅' : 'Reviewed') : isZh ? '待审阅' : 'Pending'}
-                    </span>
+                    {item.advisory ? (
+                      <span
+                        className={`px-2 py-0.5 rounded-[2px] border font-medium ${advisoryBadge(item.advisory, isZh).cls}`}
+                      >
+                        {advisoryBadge(item.advisory, isZh).label}
+                      </span>
+                    ) : (
+                      <span className="font-mono text-fd-muted-foreground">SDK {item.engine}</span>
+                    )}
                     {item.category && (
                       <span className="px-2 py-0.5 rounded-[2px] bg-fd-muted text-fd-muted-foreground">
                         {item.category}

@@ -134,7 +134,7 @@ function getThreads(isZh: boolean): PreviewThread[] {
     return [
       {
         id: 'install-review',
-        title: '在线安装模块与静态安全审查流程',
+        title: '装模块不用重打镜像了，但也别什么都装',
         category: '公告',
         author: 'admin',
         authorInitial: 'A',
@@ -143,20 +143,20 @@ function getThreads(isZh: boolean): PreviewThread[] {
         pinned: true,
         following: true,
         openingBody:
-          '管理后台支持直接从模块目录拉取并安装模块，无需重新构建镜像。确认前不会运行任何模块代码，能力声明、SQL 迁移与 Sigstore 来源证明均先行静态展示。',
+          '后台点一下就能装。批准之前模块代码一行都不会跑，能力声明、SQL 迁移和签名来源全在审阅页上。看不懂 SQL 的可以先盯三十秒再点，本站尊重这一传统。',
         codeBlock: `CREATE SCHEMA IF NOT EXISTS mod_guestbook;\nCREATE TABLE mod_guestbook.entries (\n  id uuid PRIMARY KEY,\n  author_id uuid NOT NULL,\n  body text NOT NULL\n);`,
         reply: {
           author: 'sora',
           authorInitial: 'S',
           time: '42分钟前',
-          bodyBefore: '刚在测试站试了留言板模块，审阅页把 ',
+          bodyBefore: '在测试站装了留言板。审阅页说它要用 ',
           inlineCode: 'home.sidebar',
-          bodyAfter: ' 插槽和迁移 SQL 展示得很清晰，批准后立即生效。',
+          bodyAfter: '，我对着迁移 SQL 盯了三十秒，批准，然后它就好了。什么事故都没出，好不习惯。',
         },
       },
       {
         id: 'guestbook-release',
-        title: '留言板模块 v0.1.1：插槽、独立页面与 Schema 隔离',
+        title: '留言板 v0.1.1：现在可以在论坛里发言了',
         category: '模块',
         author: 'sora',
         authorInitial: 'S',
@@ -165,20 +165,20 @@ function getThreads(isZh: boolean): PreviewThread[] {
         unread: true,
         following: true,
         openingBody:
-          '留言板示例模块已上架模块目录，演示了首页侧栏插槽、独立路由页面、独立 PostgreSQL Schema，以及通过 Zod 自动生成的后台表单。',
-        quote: '内置模块与第三方模块共享同一套 SDK、生命周期与数据隔离边界。',
+          '本模块实现了在发言软件里发言。附带侧栏插槽、独立页面、一个专为存“到此一游”准备的独立 PostgreSQL Schema 和 Zod 生成的后台表单，主要用来证明插件系统是真的。',
+        quote: '内置模块和第三方模块走同一套 SDK。亲儿子没有后门，亲儿子对此很有意见。',
         reply: {
           author: 'lin',
           authorInitial: 'L',
           time: '3小时前',
-          bodyBefore: '卸载默认保留 Schema 数据这点很稳妥，升级 ',
+          bodyBefore: '卸载默认保留数据，很稳妥，装回来黑历史原地复活。顺便升了 ',
           inlineCode: 'v0.1.1',
-          bodyAfter: ' 时签名也自动校验通过了。',
+          bodyAfter: '，签名居然一次性自己过了，令人蒙古。',
         },
       },
       {
         id: 'compose-deploy',
-        title: '单进程 Docker Compose 部署记录（PG 19 + Caddy）',
+        title: '14 个微服务迁到 1 个进程的事故报告',
         category: '运维',
         author: 'kai',
         authorInitial: 'K',
@@ -187,15 +187,15 @@ function getThreads(isZh: boolean): PreviewThread[] {
         unread: true,
         following: false,
         openingBody:
-          'SSR、API 与模块运行时跑在同一个 Node.js 进程里，搭配 PostgreSQL 19、Valkey 和自带 Caddy profile 几分钟就能配好 HTTPS。',
+          '网页、API 和模块跑在同一个 Node.js 进程里，旁边摆上 PostgreSQL 19、Valkey 和 Caddy，五分钟通了 HTTPS。迁移过程无故障，事故是运维组收工太早没活干，只好把端口又检查了三遍。',
         codeBlock: `docker compose --profile caddy pull\ndocker compose --profile caddy up -d`,
         reply: {
           author: 'admin',
           authorInitial: 'A',
           time: '18小时前',
-          bodyBefore: '升级镜像前记得保留 ',
+          bodyBefore: '升级镜像别删 ',
           inlineCode: '.env',
-          bodyAfter: ' 里的密钥，已配置的模块加密凭据会直接无缝解密。',
+          bodyAfter: '。模块凭据的密钥在里面，删了之后凭据会非常安全，安全到你自己也打不开。',
         },
       },
     ];
@@ -204,7 +204,7 @@ function getThreads(isZh: boolean): PreviewThread[] {
   return [
     {
       id: 'install-review',
-      title: 'Online module installs with static security review',
+      title: "No more image rebuilds for modules. Please don't take that as encouragement",
       category: 'Announcements',
       author: 'admin',
       authorInitial: 'A',
@@ -213,20 +213,21 @@ function getThreads(isZh: boolean): PreviewThread[] {
       pinned: true,
       following: true,
       openingBody:
-        'Install modules from the Module Catalog directly in Admin without rebuilding your image. Zero code executes before approval — capabilities, SQL migrations, and Sigstore provenance are shown statically up front.',
+        "Install from the admin panel. No module code runs before you approve, and the review screen shows capabilities, SQL migrations, and provenance. If you can't read SQL, stare at it for thirty seconds before clicking. We honor that tradition here.",
       codeBlock: `CREATE SCHEMA IF NOT EXISTS mod_guestbook;\nCREATE TABLE mod_guestbook.entries (\n  id uuid PRIMARY KEY,\n  author_id uuid NOT NULL,\n  body text NOT NULL\n);`,
       reply: {
         author: 'sora',
         authorInitial: 'S',
         time: '42m ago',
-        bodyBefore: 'Tried the Guestbook module on staging — the review screen listed ',
+        bodyBefore: 'Installed Guestbook on staging. The review screen said it wanted ',
         inlineCode: 'home.sidebar',
-        bodyAfter: ' and the SQL migration cleanly, and it went live right after approval.',
+        bodyAfter:
+          ', I stared at the migration for thirty seconds, approved, and it just worked. No incident. Very unsettling.',
       },
     },
     {
       id: 'guestbook-release',
-      title: 'Guestbook module v0.1.1: slots, pages & isolated schema',
+      title: 'Guestbook v0.1.1: you can now post on the forum',
       category: 'Modules',
       author: 'sora',
       authorInitial: 'S',
@@ -235,20 +236,21 @@ function getThreads(isZh: boolean): PreviewThread[] {
       unread: true,
       following: true,
       openingBody:
-        'The Guestbook reference module is live in the Module Catalog, demonstrating a sidebar slot, a dedicated route, an isolated PostgreSQL schema, and Zod-generated settings.',
-      quote: 'Built-in and community modules share the same SDK, lifecycle hooks, and schema isolation.',
+        'This module adds posting to the posting software. It ships a sidebar slot, its own page, a dedicated PostgreSQL schema engineered specifically to store "first post," and a Zod-generated settings form, mainly to prove the plugin system is real.',
+      quote:
+        'Built-in and third-party modules use the same SDK. The favorite children get no back door, and have filed a complaint.',
       reply: {
         author: 'lin',
         authorInitial: 'L',
         time: '3h ago',
-        bodyBefore: 'Keeping schema tables intact on uninstall is great — upgrading to ',
+        bodyBefore: 'Uninstall keeps the data by default. Very safe. Reinstall and your regrets come right back. Bumped to ',
         inlineCode: 'v0.1.1',
-        bodyAfter: ' verified provenance automatically.',
+        bodyAfter: ' and the signature verified on the first try, which caught me off guard.',
       },
     },
     {
       id: 'compose-deploy',
-      title: 'Single-process Docker Compose notes (PG 19 + Caddy)',
+      title: 'Incident report: we migrated 14 microservices into 1 process',
       category: 'Self-hosting',
       author: 'kai',
       authorInitial: 'K',
@@ -257,15 +259,16 @@ function getThreads(isZh: boolean): PreviewThread[] {
       unread: true,
       following: false,
       openingBody:
-        'SSR, API, and the module runtime share one Node.js process alongside PostgreSQL 19, Valkey, and the bundled Caddy profile for automatic HTTPS.',
+        'Web, API, and modules run in one Node.js process, with PostgreSQL 19, Valkey, and Caddy beside it, and HTTPS worked in five minutes. No failures during migration. The incident is that ops finished so early they spent twenty minutes re-checking open ports.',
       codeBlock: `docker compose --profile caddy pull\ndocker compose --profile caddy up -d`,
       reply: {
         author: 'admin',
         authorInitial: 'A',
         time: '18h ago',
-        bodyBefore: 'Keep your ',
+        bodyBefore: "Don't delete ",
         inlineCode: '.env',
-        bodyAfter: ' key material intact across upgrades so encrypted module secrets decrypt seamlessly.',
+        bodyAfter:
+          ' when you upgrade the image. It holds the key for module credentials. Delete it and they become extremely secure, including from you.',
       },
     },
   ];

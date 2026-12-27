@@ -8,14 +8,14 @@ export function SplitPaneSearchVisual({ locale }: { locale: Locale }) {
 
   const results = isZh
     ? [
-        { title: '在线安装模块与静态安全审查流程', meta: '公告', active: true },
+        { title: '装模块不用重打镜像了，但也别什么都装', meta: '公告', active: true },
         { title: 'PostgreSQL 中文全文检索配置', meta: '运维', active: false },
-        { title: '收起主题列表（专注阅读）', meta: '[', active: false },
+        { title: '收起主题列表（专注摸鱼）', meta: '[', active: false },
       ]
     : [
-        { title: 'Online module installs with static review', meta: 'Announcements', active: true },
+        { title: 'No more image rebuilds for modules', meta: 'Announcements', active: true },
         { title: 'PostgreSQL CJK full-text search setup', meta: 'Self-hosting', active: false },
-        { title: 'Fold thread list (focus reading)', meta: '[', active: false },
+        { title: 'Fold thread list (focus mode)', meta: '[', active: false },
       ];
 
   return (
@@ -36,7 +36,7 @@ export function SplitPaneSearchVisual({ locale }: { locale: Locale }) {
           <path d="m21 21-4.3-4.3" />
         </svg>
         <span className="flex-1 text-xs font-medium text-fd-foreground">
-          {isZh ? '安全审查' : 'static review'}
+          {isZh ? '装模块' : 'modules'}
           <span className="ml-0.5 inline-block h-3.5 w-0.5 align-middle bg-fd-primary" />
         </span>
         <kbd className="rounded-[2px] border border-fd-border bg-fd-background px-1.5 py-0.5 font-mono text-[10px] text-fd-muted-foreground">

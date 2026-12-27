@@ -63,14 +63,14 @@ export function meta({ loaderData }: Route.MetaArgs) {
   return [
     {
       title: isZh
-        ? `${appName} — 现代模块化自托管论坛`
-        : `${appName} — Modular self-hosted forum`,
+        ? `${appName} — 又一个模块化自托管论坛`
+        : `${appName} — Yet another modular self-hosted forum`,
     },
     {
       name: 'description',
       content: isZh
-        ? '单镜像部署、在线装卸模块的模块化自托管论坛。'
-        : 'Modular self-hosted forum. One image, online module installs.',
+        ? '一个进程，后台在线装卸模块，装炸了也只炸你自己的服务器。'
+        : 'One process, online module installs from Admin, and only ever breaks your own server.',
     },
   ];
 }
@@ -115,45 +115,45 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const features: FeatureRow[] = isZh
     ? [
         {
-          title: '双栏阅读',
-          desc: '列表与正文同屏，两列侧栏均可收起。',
+          title: '假装在工作',
+          desc: '左边列表，右边正文，两个侧栏都能收起，收干净之后从背后看很像在紧急排查线上问题。按 ⌘K 直接搜中文，省得承认自己翻了二十分钟。',
           visual: <SplitPaneSearchVisual locale={locale} />,
         },
         {
-          title: '静态安全审查',
-          desc: '安装前预览能力声明、SQL 迁移与 Sigstore 签名。',
+          title: '先看清楚再后悔',
+          desc: '能力声明、SQL 迁移、Sigstore 签名，批准之前全摊给你看，模块代码一行不跑。批准之后它就和论坛住一个进程了，所以那个按钮说是按钮，实际上是结婚。',
           visual: <ModuleReviewVisual locale={locale} />,
         },
         {
-          title: '单进程自托管',
-          desc: '一个镜像，一份 compose.yaml。',
+          title: '微服务（1 个）',
+          desc: '网页、API、模块全挤在一个 Node 进程里。服务发现靠 import，链路追踪靠往上翻日志，PostgreSQL 和 Valkey 住隔壁，你的 2C2G 小鸡还能腾出点内存专心吃灰。',
           visual: <SingleProcessDiagram locale={locale} />,
         },
         {
-          title: '同构模块 SDK',
-          desc: '插槽、路由、独立 Schema 与后台表单共用一套 SDK。',
+          title: '插件生态™',
+          desc: '插槽、路由、独立 Schema、Zod 后台表单全走同一套 SDK，内置功能也不例外，凭据顺手套层 X25519 防止你截图提 Issue 时把密钥一起开源。生态目前竞争很小，写一个下午就能当头部开发者。',
           visual: <ModuleArchitectureVisual locale={locale} />,
         },
       ]
     : [
         {
-          title: 'Split-pane reading',
-          desc: 'Read beside the feed with two collapsible sidebars.',
+          title: 'Looks like work',
+          desc: 'Threads on the left, post on the right, both sidebars fold away. From behind it passes for an incident review. Press ⌘K for CJK search, and never admit you scrolled for twenty minutes.',
           visual: <SplitPaneSearchVisual locale={locale} />,
         },
         {
-          title: 'Static review',
-          desc: 'Inspect capabilities, SQL, and Sigstore provenance before install.',
+          title: 'Read first, regret later',
+          desc: "Capabilities, SQL migrations, and the Sigstore signature are laid out before approval, and none of the module's code runs. After approval it shares a process with your forum. The button is legally a button and emotionally a marriage.",
           visual: <ModuleReviewVisual locale={locale} />,
         },
         {
-          title: 'Single-process hosting',
-          desc: 'One image, one compose.yaml.',
+          title: 'Microservices (1)',
+          desc: 'Web, API, and modules share one Node process. Service discovery is import, distributed tracing is scrolling up, and PostgreSQL and Valkey live next door. Plenty of RAM left for doing nothing.',
           visual: <SingleProcessDiagram locale={locale} />,
         },
         {
-          title: 'Unified module SDK',
-          desc: 'Slots, routes, isolated schemas, and admin forms in one SDK.',
+          title: 'The plugin ecosystem™',
+          desc: "Slots, routes, isolated schemas, and Zod admin forms share one SDK with the built-in features, with X25519 encryption so you're less likely to open-source your API key in a bug screenshot. Competition is light. One afternoon makes you a leading developer.",
           visual: <ModuleArchitectureVisual locale={locale} />,
         },
       ];
@@ -168,16 +168,18 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-fd-foreground">
                 {isZh ? (
                   <>
-                    <span className="text-fd-primary">模块化</span>自托管论坛
+                    <span className="text-fd-primary">又一个</span>论坛™
                   </>
                 ) : (
                   <>
-                    <span className="text-fd-primary">Modular</span> self-hosted forum
+                    <span className="text-fd-primary">Yet another</span> forum™
                   </>
                 )}
               </h1>
               <p className="text-sm sm:text-base text-fd-muted-foreground">
-                {isZh ? '单镜像部署，在线装卸模块。' : 'One image. Install modules online.'}
+                {isZh
+                  ? '很显然世界并不缺论坛。这个能在后台装模块，大部分代码还是 AI 自信满满写的，装炸了也只炸你自己的服务器。'
+                  : 'The world was not short of forums. This one installs modules from Admin, was mostly written by very confident AI, and only ever breaks your own server.'}
               </p>
             </div>
 
@@ -241,8 +243,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
               <div>
                 <h2 className="text-2xl font-bold tracking-tight text-fd-foreground">
-                  {isZh ? '快速上手' : 'Quickstart'}
+                  {isZh ? '快速上手™' : 'Quickstart™'}
                 </h2>
+                <p className="mt-1 text-sm text-fd-muted-foreground">
+                  {isZh
+                    ? '复制，粘贴，改密码。全程唯一需要动脑的地方是别把密码填成 123456。'
+                    : 'Copy, paste, change the password. The one step requiring thought is not typing 123456.'}
+                </p>
               </div>
               <div className="inline-flex rounded-[2px] border border-fd-border bg-fd-muted p-0.5 self-start">
                 <button
@@ -297,8 +304,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 </h2>
                 <p className="mt-1 text-sm text-fd-muted-foreground">
                   {isZh
-                    ? '经签名校验与人工审阅的模块。'
-                    : 'Reviewed modules with verified provenance.'}
+                    ? '标了“已审阅”的，是真有个活人睁着眼睛看过，装完大概率不会在深夜偷偷帮你挖矿。这年头需要特别说明一下。'
+                    : '"Reviewed" means an actual living person looked at the code, so it probably won\'t start mining crypto at 3am. These days that needs saying.'}
                 </p>
               </div>
               <Link

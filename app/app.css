@@ -141,17 +141,18 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
-/* Widen Docs layout container and article column on desktop screens */
+/* Full-bleed docs layout: pin sidebar to left edge and TOC to right edge with zero outer gutters */
 #nd-docs-layout {
-  --fd-layout-width: 1680px;
+  --fd-layout-width: 100%;
+  grid-template-columns: 0px var(--fd-sidebar-col) minmax(0, 1fr) var(--fd-toc-width) 0px !important;
 }
 
 #nd-page {
-  max-width: 1080px;
+  max-width: 1120px;
 }
 
 #nd-page[data-full='true'] {
-  max-width: 1280px;
+  max-width: 1320px;
 }
 
 /* Crisp 2px corners for Fumadocs UI controls that hardcode rounded-full */

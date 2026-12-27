@@ -5,7 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath, type Locale } from '@/lib/i18n';
 import { loadRegistryIndex, pickLocalized } from '@/lib/registry';
-import { appName, linksConfig } from '@/lib/shared';
+import { absoluteUrl, appName, getSiteImageUrl, linksConfig } from '@/lib/shared';
 import { PluxumPreview } from '@/components/home/pluxum-preview';
 import {
   ModuleArchitectureVisual,
@@ -59,19 +59,30 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const isZh = loaderData?.locale === 'zh';
+  const locale = loaderData?.locale ?? 'en';
+  const isZh = locale === 'zh';
+  const title = isZh
+    ? `${appName} — 又一个模块化自托管论坛`
+    : `${appName} — Yet another modular self-hosted forum`;
+  const description = isZh
+    ? '一个进程，后台在线装卸模块，装炸了也只炸你自己的服务器。'
+    : 'One process, online module installs from Admin, and only ever breaks your own server.';
+  const ogImage = absoluteUrl(getSiteImageUrl(locale).url);
+
   return [
-    {
-      title: isZh
-        ? `${appName} — 又一个模块化自托管论坛`
-        : `${appName} — Yet another modular self-hosted forum`,
-    },
-    {
-      name: 'description',
-      content: isZh
-        ? '一个进程，后台在线装卸模块，装炸了也只炸你自己的服务器。'
-        : 'One process, online module installs from Admin, and only ever breaks your own server.',
-    },
+    { title },
+    { name: 'description', content: description },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:site_name', content: appName },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
+    { property: 'og:image', content: ogImage },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:title', content: title },
+    { name: 'twitter:description', content: description },
+    { name: 'twitter:image', content: ogImage },
   ];
 }
 

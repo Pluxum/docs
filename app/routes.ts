@@ -15,6 +15,7 @@ export default [
 
   route('api/search', 'routes/search.ts'),
   route('og/docs/*', 'routes/og.docs.tsx'),
+  route('og/site/*', 'routes/og.site.tsx'),
 
   route('llms.txt', 'routes/llms.txt.ts'),
   route('llms-full.txt', 'routes/llms-full.txt.ts'),

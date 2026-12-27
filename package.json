@@ -26,6 +26,9 @@
     "takumi-js": "^2.22.1"
   },
   "devDependencies": {
+    "@fontsource-variable/noto-sans-sc": "^6.0.0",
+    "@fontsource/ibm-plex-sans": "^6.0.0",
+    "@fontsource/jetbrains-mono": "^6.0.0",
     "@react-router/dev": "^8.5.3",
     "@tailwindcss/vite": "^4.3.5",
     "@types/mdx": "^2.0.14",

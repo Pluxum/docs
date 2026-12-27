@@ -16,7 +16,7 @@ import { useFumadocsLoader } from 'fumadocs-core/source/client';
 import { useMDXComponents } from '@/components/mdx';
 import { docsSidebarSlot } from '@/components/docs-sidebar';
 import { use } from 'react';
-import { appName, getPageImageUrl, gitConfig } from '@/lib/shared';
+import { absoluteUrl, appName, getPageImageUrl, gitConfig } from '@/lib/shared';
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const locale = localeFromPathname(new URL(request.url).pathname);
@@ -91,11 +91,24 @@ function Content({
   const Mdx = page.body;
   const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(path)}`;
 
+  const fullTitle = `${title} | ${appName}`;
+  const ogImageUrl = absoluteUrl(imagePath);
+
   return (
     <DocsPage toc={toc}>
-      <title>{`${title} | ${appName}`}</title>
+      <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      <meta property="og:image" content={imagePath} />
+      <meta property="og:type" content="article" />
+      <meta property="og:site_name" content={appName} />
+      <meta property="og:title" content={fullTitle} />
+      {description && <meta property="og:description" content={description} />}
+      <meta property="og:image" content={ogImageUrl} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={fullTitle} />
+      {description && <meta name="twitter:description" content={description} />}
+      <meta name="twitter:image" content={ogImageUrl} />
       <DocsTitle>{title}</DocsTitle>
       <DocsDescription>{description}</DocsDescription>
       <div className="flex flex-row flex-wrap gap-2 items-center border-b -mt-4 pb-6">

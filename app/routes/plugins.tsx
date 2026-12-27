@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath } from '@/lib/i18n';
 import { loadRegistryIndex, pickLocalized, type AdvisoryLevel } from '@/lib/registry';
-import { appName, linksConfig } from '@/lib/shared';
+import { absoluteUrl, appName, getSiteImageUrl, linksConfig } from '@/lib/shared';
 
 export async function loader({ request }: Route.LoaderArgs) {
   const locale = localeFromPathname(new URL(request.url).pathname);
@@ -14,15 +14,28 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const isZh = loaderData?.locale === 'zh';
+  const locale = loaderData?.locale ?? 'en';
+  const isZh = locale === 'zh';
+  const title = `${isZh ? '模块目录' : 'Module Catalog'} | ${appName}`;
+  const description = isZh
+    ? '浏览 Pluxum 官方静态注册表中的已审阅模块，查看能力声明与安装方式。'
+    : 'Browse reviewed Pluxum modules published to the official static registry.';
+  const ogImage = absoluteUrl(getSiteImageUrl(locale, ['plugins']).url);
+
   return [
-    { title: `${isZh ? '模块目录' : 'Module Catalog'} | ${appName}` },
-    {
-      name: 'description',
-      content: isZh
-        ? '浏览 Pluxum 官方静态注册表中的已审阅模块，查看能力声明与安装方式。'
-        : 'Browse reviewed Pluxum modules published to the official static registry.',
-    },
+    { title },
+    { name: 'description', content: description },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:site_name', content: appName },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
+    { property: 'og:image', content: ogImage },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:title', content: title },
+    { name: 'twitter:description', content: description },
+    { name: 'twitter:image', content: ogImage },
   ];
 }
 

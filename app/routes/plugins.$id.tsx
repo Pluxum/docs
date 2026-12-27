@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath } from '@/lib/i18n';
 import { formatBytes, loadRegistryPlugin, pickLocalized } from '@/lib/registry';
-import { appName } from '@/lib/shared';
+import { absoluteUrl, appName, getSiteImageUrl } from '@/lib/shared';
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const locale = localeFromPathname(new URL(request.url).pathname);
@@ -18,14 +18,30 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const isZh = loaderData?.locale === 'zh';
+  const locale = loaderData?.locale ?? 'en';
+  const isZh = locale === 'zh';
   if (!loaderData) {
     return [{ title: `${isZh ? '模块' : 'Module'} | ${appName}` }];
   }
   const title = pickLocalized(loaderData.plugin.title, loaderData.locale, loaderData.plugin.id);
+  const fullTitle = `${title} (${loaderData.plugin.package}) | ${appName}`;
+  const description = loaderData.plugin.description;
+  const ogImage = absoluteUrl(getSiteImageUrl(locale, ['plugins', loaderData.plugin.id]).url);
+
   return [
-    { title: `${title} (${loaderData.plugin.package}) | ${appName}` },
-    { name: 'description', content: loaderData.plugin.description },
+    { title: fullTitle },
+    { name: 'description', content: description },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:site_name', content: appName },
+    { property: 'og:title', content: fullTitle },
+    { property: 'og:description', content: description },
+    { property: 'og:image', content: ogImage },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:title', content: fullTitle },
+    { name: 'twitter:description', content: description },
+    { name: 'twitter:image', content: ogImage },
   ];
 }
 

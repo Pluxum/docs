@@ -81,7 +81,7 @@ const FALLBACK_GUESTBOOK: MarketPluginDetail = {
   engine: '^1.0.0',
   publishedAt: '2026-12-27T01:44:10.308Z',
   repositoryUrl: 'https://github.com/Pluxum/plugin-guestbook',
-  reviewed: false,
+  reviewed: true,
   deprecated: null,
   advisory: null,
   publisher: 'pluxum',
@@ -96,7 +96,7 @@ const FALLBACK_GUESTBOOK: MarketPluginDetail = {
     {
       version: '0.1.2',
       publishedAt: '2026-12-27T01:44:10.308Z',
-      reviewed: false,
+      reviewed: true,
       advisory: null,
     },
   ],

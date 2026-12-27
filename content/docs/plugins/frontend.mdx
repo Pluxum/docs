@@ -58,6 +58,50 @@ defineWebPlugins({
 
 If multiple enabled modules replace the same component, admins pick the active winner in `/admin/ops`.
 
+## Themes
+
+A module can add color themes beside the built-in Nord, Dusk, Frost, and Sand (module API 1.4: set `"engine": "^1.4.0"` in `package.json`). A theme is plain data, needs no frontend code, and disappears when the module stops:
+
+```ts
+import { definePlugin } from '@pluxum/sdk'
+import type {} from '@pluxum/sdk/forum'
+
+export default class EmberPlugin extends definePlugin({ id: 'ember', inject: ['forum'] }) {
+  override setup(): void {
+    this.ctx.onDispose(
+      this.forum.registerThemes({
+        id: 'ember',
+        themes: [
+          {
+            id: 'ember',
+            label: 'Ember',
+            dark: true,
+            colours: {
+              page: '#1a1412',
+              sunken: '#130f0d',
+              panel: '#241c19',
+              control: '#2f2521',
+              line: '#4a3a33',
+              textFaint: '#9a887e',
+              textWeak: '#c9b8ae',
+              text: '#e3d6cd',
+              textStrong: '#fbf3ee',
+              accent: '#ff9457',
+            },
+            css: `.post-body { line-height: 1.9 }`,
+          },
+        ],
+      }),
+    )
+  }
+}
+```
+
+- Colors are `#rrggbb`. `danger`, `dangerFg`, `warning`, `success`, `shadow`, `scrim`, and `logoDisc` are optional and default to the built-in values for `dark`.
+- `css` takes any CSS. It loads only while a visitor has the theme chosen, so it needs no scoping selector. Markup and class names may change between releases.
+- Mail wears the theme's colors and ignores `css`.
+- Theme IDs are unique across the forum.
+
 ## Styles & hydration
 
 - Wrap module CSS in `@layer plugin` and never include Tailwind preflight or bare global selectors.

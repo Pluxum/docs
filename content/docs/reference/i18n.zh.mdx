@@ -3,13 +3,17 @@ title: 国际化（i18n）
 description: 语言协商、模块翻译、界面文案写法与新增语言。
 ---
 
-Pluxum 使用 [Lingui](https://lingui.dev) 管理前端与系统文案，开箱支持简体中文（`zh-CN`）与英文（`en`）。支持的语言只在 `packages/domain/src/locales.ts` 的 `LOCALES` 里定义。
+Pluxum 使用 [Lingui](https://lingui.dev) 管理前端与系统文案，开箱支持简体中文（`zh-CN`）、英文（`en`）与欧洲葡萄牙语（`pt-PT`）。支持的语言只在 `packages/domain/src/locales.ts` 的 `LOCALES` 里定义。
 
 ## 运行时语言协商
 
-1. `forum_locale` Cookie（用户通过 `LocaleSwitcher` 显式选择的语言）。
-2. `Accept-Language` 请求头协商（支持 `q` 权重，按精确/文字/地区/子标签顺序匹配）。
-3. 回退至 `DEFAULT_LOCALE`（`zh-CN`）。
+站长在 `/admin/site` 设置全站默认语言，并可逐个关闭其他语言。默认语言始终开放。
+
+1. `forum_locale` Cookie（用户通过 `LocaleSwitcher` 显式选择的语言），语言已关闭时忽略。
+2. 在开放的语言里协商 `Accept-Language` 请求头（支持 `q` 权重，按精确/文字/地区/子标签顺序匹配）。
+3. 回退至全站默认语言。
+
+服务端和前端代码用 `siteLocales()` 读取这两项设置。消息缺失时的回退（`DEFAULT_LOCALE`，即 `zh-CN`）与全站默认语言无关。
 
 在 SSR 期间，Pluxum 会为**每次渲染创建独立的 `I18n` 实例**，避免并发请求串用语言。服务端不要使用全局 `i18n` 单例。
 
@@ -69,8 +73,8 @@ t({ message: '回复', context: 'button' }) // 区分写法相同的原文
 
 ```sh
 pnpm --dir apps/web i18n:extract   # 从源码同步 app/locales/*.po
-# 补全 app/locales/en.po 里空着的 msgstr
-pnpm --dir apps/web i18n:check     # extract --clean + compile --strict，缺英文会失败
+# 补全 app/locales/en.po 和 pt-PT.po 里空着的 msgstr
+pnpm --dir apps/web i18n:check     # extract --clean + compile --strict，缺翻译会失败
 ```
 
 提交 `.po` 文件。Lingui 的 Vite 插件在导入时编译它们，`i18n:check` 生成的 `app/locales/*.js` 已被 gitignore。
@@ -96,13 +100,13 @@ pnpm --dir apps/web i18n:check     # extract --clean + compile --strict，缺英
 1. 在 `packages/domain/src/locales.ts` 的 `LOCALES` 里添加条目。
 2. 在 `apps/web/app/lib/i18n.server.ts` 的 `CATALOGS` 里注册懒加载器（漏了会有类型错误）。
 3. 运行 `pnpm --dir apps/web i18n:extract`，翻译 `apps/web/app/locales/<id>.po`。
-4. 可选：补充账号邮件、通知标题、摘要回顾和默认邮件模板的本地化文案，没补的沿 `localeFallbackChain` 回退。
+4. 补充账号邮件、通知标题、摘要回顾、默认邮件模板和推送测试消息的文案（大多数漏了会有类型错误）。
 
 Lingui 配置、`Accept-Language` 协商、`LocaleSwitcher`、日期格式、邮件配置表单和 Web Push 会自动识别新语言。
 
 ## 配置内容、错误与通知
 
-- **站长自定义内容。** `packages/domain/src/locales.ts` 的辅助函数（`LocalizedStrings`、`pickLocalizedFields` 等）把可选译文存在默认字段旁边：数据库里的 `categories.i18n` 与 `roles.i18n`，以及站点、页脚、OIDC 配置里的 `locale-group` 字段。
+- **站长自定义内容。** 版块、角色、站点等的主字段按全站默认语言填写，其他开放语言填翻译。某种语言没有翻译时，依次回退到英文和主字段。改默认语言不会改写已有内容。`packages/domain/src/locales.ts` 的辅助函数（`LocalizedStrings`、`pickLocalizedFields` 等）把可选译文存在默认字段旁边：数据库里的 `categories.i18n` 与 `roles.i18n`，以及站点、页脚、OIDC 配置里的 `locale-group` 字段。
 - **API 投影。** `apps/web/app/lib/notices.ts` 的 `localizeBody` 把译文投影到公开 API 响应上。管理端调用传 `projectContent: false`，表单编辑的始终是原始值。
 - **系统目录。** 权限名称、模块配置表单和命令面板条目依次查找模块的 `labelI18n` / `x-i18n`、静态 `msg` 描述符、原始文本。
 - **API 错误与通知。** 错误携带 `{ code, message, key, params }`（`packages/domain/src/errors.ts`），文案在 `packages/ui/src/api-errors.ts`。通知携带 `titleKey` 和 `titleParams`（`packages/domain/src/notices.ts`），网页文案在 `apps/web/app/lib/notices.ts`，邮件和推送在 `plugins/notifications/src/mail/templates.ts`。

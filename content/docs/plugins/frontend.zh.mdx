@@ -58,6 +58,50 @@ defineWebPlugins({
 
 当多个已启用模块同时替换同一组件时，管理员可在 `/admin/ops` 中选择实际生效的实现。
 
+## 主题
+
+模块可以在内置的 Nord、Dusk、Frost、Sand 之外添加配色主题（模块 API 1.4，`package.json` 里写 `"engine": "^1.4.0"`）。主题是纯数据，不需要前端代码，模块停用后自动消失：
+
+```ts
+import { definePlugin } from '@pluxum/sdk'
+import type {} from '@pluxum/sdk/forum'
+
+export default class EmberPlugin extends definePlugin({ id: 'ember', inject: ['forum'] }) {
+  override setup(): void {
+    this.ctx.onDispose(
+      this.forum.registerThemes({
+        id: 'ember',
+        themes: [
+          {
+            id: 'ember',
+            label: 'Ember',
+            dark: true,
+            colours: {
+              page: '#1a1412',
+              sunken: '#130f0d',
+              panel: '#241c19',
+              control: '#2f2521',
+              line: '#4a3a33',
+              textFaint: '#9a887e',
+              textWeak: '#c9b8ae',
+              text: '#e3d6cd',
+              textStrong: '#fbf3ee',
+              accent: '#ff9457',
+            },
+            css: `.post-body { line-height: 1.9 }`,
+          },
+        ],
+      }),
+    )
+  }
+}
+```
+
+- 颜色写 `#rrggbb`。`danger`、`dangerFg`、`warning`、`success`、`shadow`、`scrim`、`logoDisc` 可省略，按 `dark` 取内置值。
+- `css` 可写任意 CSS，只在访客选中该主题时加载，不需要加作用域选择器。论坛不保证版本之间的 HTML 结构和类名不变。
+- 邮件使用主题的颜色，不使用 `css`。
+- 主题 ID 全站唯一。
+
 ## 样式与水合
 
 - 将模块 CSS 包裹在 `@layer plugin` 中，切勿引入 Tailwind preflight 或裸全局选择器。

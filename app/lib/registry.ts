@@ -75,13 +75,13 @@ const FALLBACK_GUESTBOOK: MarketPluginDetail = {
     'zh-CN': '留言板',
   },
   description:
-    'An example Pluxum plugin: members leave a line at /guestbook, and the home page shows the latest three.',
+    'A guestbook module for Pluxum: members leave a line on a page of their own, and the home page shows the latest ones.',
   category: 'social',
-  version: '0.1.1',
+  version: '0.1.2',
   engine: '^1.0.0',
-  publishedAt: '2026-12-25T19:42:00.000Z',
+  publishedAt: '2026-12-27T01:44:10.308Z',
   repositoryUrl: 'https://github.com/Pluxum/plugin-guestbook',
-  reviewed: true,
+  reviewed: false,
   deprecated: null,
   advisory: null,
   publisher: 'pluxum',
@@ -94,16 +94,16 @@ const FALLBACK_GUESTBOOK: MarketPluginDetail = {
   totalBytes: 18_420,
   versions: [
     {
-      version: '0.1.1',
-      publishedAt: '2026-12-25T19:42:00.000Z',
-      reviewed: true,
+      version: '0.1.2',
+      publishedAt: '2026-12-27T01:44:10.308Z',
+      reviewed: false,
       advisory: null,
     },
   ],
   advisories: [],
   readme: {
     html: `<h1>Guestbook for Pluxum</h1>
-<p>An example <a href="https://github.com/Pluxum/pluxum">Pluxum</a> plugin: members leave a line at <code>/guestbook</code>, and the home page shows the latest three. It is small, but uses each part a plugin can have.</p>
+<p>An example <a href="https://github.com/Pluxum/pluxum">Pluxum</a> module: members leave a line at <code>/guestbook</code>, and the home page shows the latest three. It is small, but uses each part a module can have.</p>
 <table>
 <thead><tr><th>Part</th><th>Where</th></tr></thead>
 <tbody>
@@ -115,7 +115,7 @@ const FALLBACK_GUESTBOOK: MarketPluginDetail = {
 </tbody>
 </table>
 <h2>Install</h2>
-<p>In Pluxum, open <strong>Admin → Plugins → Install plugin</strong> and enter <code>@pluxum/plugin-guestbook</code>.</p>
+<p>In Pluxum, open <strong>Admin → Modules → Add module</strong>. Pick Guestbook from the <a href="https://pluxum.dev/plugins">Module Catalog</a>, or use <strong>Install by package name</strong> and enter <code>@pluxum/plugin-guestbook</code>.</p>
 <p>Uninstalling removes the code and keeps the entries. When an account is removed, its entries go too.</p>`,
     truncated: false,
   },

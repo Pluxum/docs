@@ -1,9 +1,9 @@
 ---
 title: 国际化（i18n）
-description: 了解 Pluxum 的 Lingui 翻译目录、语言回退链与插件多语言约定。
+description: 语言协商、模块翻译、界面文案写法与新增语言。
 ---
 
-Pluxum 使用 [Lingui](https://lingui.dev) 管理前端与系统文案，开箱支持简体中文（`zh-CN`）与英文（`en`）。
+Pluxum 使用 [Lingui](https://lingui.dev) 管理前端与系统文案，开箱支持简体中文（`zh-CN`）与英文（`en`）。支持的语言只在 `packages/domain/src/locales.ts` 的 `LOCALES` 里定义。
 
 ## 运行时语言协商
 
@@ -11,12 +11,99 @@ Pluxum 使用 [Lingui](https://lingui.dev) 管理前端与系统文案，开箱�
 2. `Accept-Language` 请求头协商（支持 `q` 权重，按精确/文字/地区/子标签顺序匹配）。
 3. 回退至 `DEFAULT_LOCALE`（`zh-CN`）。
 
-在 SSR 期间，Pluxum 会为**每次渲染创建独立的 `I18n` 实例**，确保并发请求之间绝不会串用语言环境。
+在 SSR 期间，Pluxum 会为**每次渲染创建独立的 `I18n` 实例**，避免并发请求串用语言。服务端不要使用全局 `i18n` 单例。
 
-## 插件翻译目录与回退链
+## 给外部模块做翻译
 
-外部插件可自带 `locales/` 翻译目录，并沿 `localeFallbackChain(locale)` 回退合并（例如 `ja → en → zh-CN`）。
+每种语言放一个编译好的 Lingui 目录 `locales/<locale>.json`，手写或用 `lingui compile --namespace json` 生成都可以：
 
-- 尽量使用完整短语进行翻译，不要拼接零散片段。
-- 相同文案在不同语境下存在歧义时，使用显式的 `context` 加以区分。
-- 绝不要翻译用户生成内容（UGC）或帖子摘要。
+```json
+{
+  "messages": {
+    "guestbook.title": "留言板",
+    "guestbook.sign": "留言"
+  }
+}
+```
+
+在 `tsdown.config.ts` 里给 `createPluginPackageConfig` 传 `locales: 'locales'`，构建时会复制到 `dist/locales`。组件里这样取用：
+
+```tsx
+const { _ } = useLingui() // 来自 '@lingui/react'
+return <h2>{_('guestbook.title')}</h2>
+```
+
+- 消息 ID 用模块 ID 做前缀。所有目录会合并到一起，和论坛自带文案冲突时以论坛为准。
+- 缺失的消息沿 `localeFallbackChain(locale)` 回退，例如 `ja → en → zh-CN`。
+- 管理员看到的模块名来自 `package.json` 的 `pluxum.title`：`{ "zh-CN": "留言板", "en": "Guestbook" }`。
+- 配置表单的 `title` 和 `description` 是给 `zh-CN` 访问者看的，其他语言写在 `x-i18n` 里：
+
+```ts
+z.string().meta({
+  title: '公告内容',
+  'x-i18n': { en: { title: 'Banner message' } },
+})
+```
+
+## 编写界面文案
+
+本节及以下内容面向 Pluxum 本体（含内置模块）的开发。源语言是简体中文，原文同时就是消息 ID，所以没翻译的条目会回退到 `zh-CN`。
+
+```tsx
+import { Trans, useLingui } from '@lingui/react/macro'
+
+const { t } = useLingui()
+<button aria-label={t`关闭`}><Trans>返回首页</Trans></button>
+t({ message: '回复', context: 'button' }) // 区分写法相同的原文
+```
+
+- **只写整句。** 不要拼接 `返回${label}` 这类片段，写成一条完整消息，或两条不同的消息。
+- **占位符要有名字。** 先把成员表达式赋给局部变量（`` const label = theme.label; t`${label}` ``），Lingui 才能提取出 `{label}` 而不是 `{0}`。
+- **复数。** 原文写 `{count} 主题`，`en.po` 里写 `{count, plural, one {# thread} other {# threads}}`。
+- **同词异义。** 传 `context`（`主题` 可能是配色也可能是帖子，`关注` 可能是动词、计数或标签页），并优先复用已有的 `context`。
+- **模块级常量。** 用 `@lingui/core/macro` 的 `msg` 声明，渲染时再用 `i18n._(label)` 翻译。
+- **React Hook 之外。** 接收一个 `I18n` 并调用 `` t(i18n)`...` ``。loader 和 action 里用 `await i18nFromRequest(request)`，`meta()` 里用 `i18nOfRoot(matches[0].loaderData)`。
+- 不要翻译用户生成内容和帖子摘要。
+
+## 更新翻译目录
+
+```sh
+pnpm --dir apps/web i18n:extract   # 从源码同步 app/locales/*.po
+# 补全 app/locales/en.po 里空着的 msgstr
+pnpm --dir apps/web i18n:check     # extract --clean + compile --strict，缺英文会失败
+```
+
+提交 `.po` 文件。Lingui 的 Vite 插件在导入时编译它们，`i18n:check` 生成的 `app/locales/*.js` 已被 gitignore。
+
+## 英文写法约定
+
+用简洁的美式英语（`Color`、`Canceled`），界面文案用 sentence case，可数的值用 ICU `plural` 规则，省掉 `please` 这类客套。
+
+| 中文 | 英文 | 不要用 |
+| --- | --- | --- |
+| `模块` | Module / Modules | 界面里写 Plugin |
+| `主题` | Thread / Threads（配色是 Theme） | Topic |
+| `话题`（标签） | Topic / Topics | |
+| `动态` | Note / Notes | |
+| `登录` / `退出` / `注册` | Sign in / Sign out / Sign up | Log in / Log out |
+| `有用` | Helpful | Useful |
+| `{n} 楼` | `#{n}`，例如 `Reply to #{number}` | |
+| 角色权重比较 | rank below you / ranks equal to or above yours | weigh less |
+| `弹幕条` | Live ticker | Danmaku ticker |
+
+## 新增一种语言
+
+1. 在 `packages/domain/src/locales.ts` 的 `LOCALES` 里添加条目。
+2. 在 `apps/web/app/lib/i18n.server.ts` 的 `CATALOGS` 里注册懒加载器（漏了会有类型错误）。
+3. 运行 `pnpm --dir apps/web i18n:extract`，翻译 `apps/web/app/locales/<id>.po`。
+4. 可选：补充账号邮件、通知标题、摘要回顾和默认邮件模板的本地化文案，没补的沿 `localeFallbackChain` 回退。
+
+Lingui 配置、`Accept-Language` 协商、`LocaleSwitcher`、日期格式、邮件配置表单和 Web Push 会自动识别新语言。
+
+## 配置内容、错误与通知
+
+- **站长自定义内容。** `packages/domain/src/locales.ts` 的辅助函数（`LocalizedStrings`、`pickLocalizedFields` 等）把可选译文存在默认字段旁边：数据库里的 `categories.i18n` 与 `roles.i18n`，以及站点、页脚、OIDC 配置里的 `locale-group` 字段。
+- **API 投影。** `apps/web/app/lib/notices.ts` 的 `localizeBody` 把译文投影到公开 API 响应上。管理端调用传 `projectContent: false`，表单编辑的始终是原始值。
+- **系统目录。** 权限名称、模块配置表单和命令面板条目依次查找模块的 `labelI18n` / `x-i18n`、静态 `msg` 描述符、原始文本。
+- **API 错误与通知。** 错误携带 `{ code, message, key, params }`（`packages/domain/src/errors.ts`），文案在 `packages/ui/src/api-errors.ts`。通知携带 `titleKey` 和 `titleParams`（`packages/domain/src/notices.ts`），网页文案在 `apps/web/app/lib/notices.ts`，邮件和推送在 `plugins/notifications/src/mail/templates.ts`。
+- **邮件与 Web Push。** 邮件模板存在 `templates.<locale>` 下。账号邮件按请求的语言发送，摘要和 Web Push 沿 `localeFallbackChain` 本地化站点名和板块名。

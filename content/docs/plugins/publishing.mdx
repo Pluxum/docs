@@ -30,8 +30,8 @@ npm publish --provenance --access public
 
 ## Updates
 
-Subsequent patch/minor releases that keep the same repository, owner, publisher, capabilities, browser code status, clean SQL, and zero unaccepted OSV vulnerabilities are listed automatically during the 30-minute poll. Releases that expand capabilities or trigger any other hold rule open a PR, and are listed once a maintainer merges it.
+Subsequent patch/minor releases that keep the same repository, owner, publisher, capabilities, browser code status and clean SQL are listed automatically during the 30-minute poll. Releases that expand capabilities or trigger any other hold rule open a PR, and are listed once a maintainer merges it.
 
 ## No review badge, only warnings
 
-The Module Catalog does not label modules as reviewed, and listing one is not a promise about its code. Releases with known problems get a [safety advisory](/docs/guide/security) instead. No advisory only means nobody has reported anything yet.
+The Module Catalog does not label modules as reviewed, and listing one is not a promise about its code. Releases with known problems get a [safety advisory](/docs/guide/security) instead. Releases that the OSV database lists are flagged automatically: malware is blocked, and a known vulnerability is listed with a warning. No advisory only means nobody has reported anything yet.

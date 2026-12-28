@@ -46,8 +46,11 @@ export const ExampleConfig = z.object({
 
 Without `this.ctx.onConfigChange`, config updates restart the module and its dependents (rolling back on startup failure). Use `this.ctx.onBeforeDisable(guard)` to refuse disabling with `{ code, message }` (HTTP `409`).
 
-## Actions & HTTP routes
+## Actions, auth guards & HTTP routes
 
 - **Ext actions:** `this.api.registerExtAction({ extId, action, method, login, input, output, handle })` (`GET` inputs bind to query string values).
 - **Downloads:** `this.api.registerExtFile({ extId, read })`.
-- **Custom routes:** inject `ingress` and call `this.ctx.onDispose(this.ingress.mount(prefix, honoApp))`.
+- **Site origin:** `this.api.publicOrigin()` returns the configured public origin (module API `^1.5.0`).
+- **Auth guards (API `^1.5.0`):** `this.forum.registerAuthGuard({ id, check, verifyLogin, afterRegister, rollbackRegister })` lets modules protect sign-up and password sign-in (anti-bot challenges, invite codes, TOTP 2FA). Form inputs named `ext.<id>.<field>` rendered in the `auth.register` / `auth.login` slots are delivered via `context.fields`.
+- **Public content reads (API `^1.5.0`):** `this.forum.listCategories`, `listRecentThreads`, `listThreads`, `getThread`, `listReplies`, and `listRecentPublicPostsByUser`.
+- **Custom routes:** inject `ingress` and call `this.ctx.onDispose(this.ingress.mount(scope, honoApp))`. Raw scopes include `well-known`, `nodeinfo`, `ap`, `mcp`, plus `robots` (`/robots.txt`) and `sitemap` (`/sitemap.xml`) in API `^1.5.0`.

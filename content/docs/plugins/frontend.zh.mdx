@@ -28,6 +28,10 @@ export const webPlugins = defineWebPlugins({
 - **双栏页面（`aside: true`）**：使用 `@pluxum/sdk/web` 提供的 `SidePanes` 进行渲染。
 - **侧边面板（`panel: Component`）**：在宽屏下于任意页面旁渲染紧凑侧栏（`useSetSidePanel()`）。
 
+## 登录与注册表单插槽（API `^1.5.0`）
+
+模块可以填充 `auth.register` 与 `auth.login` 插槽，在 `/login` 的注册或登录表单内渲染组件或附加输入框（如 Turnstile 人机校验、邀请码、两步验证码）。任何命名为 `ext.<guardId>.<field>` 的表单项都会自动提取并传入对应的 `registerAuthGuard` 守卫。
+
 ## 编辑器扩展
 
 将 Tiptap 扩展随编辑器按需懒加载，并确保仅输出论坛渲染器支持的 Markdown 语法：

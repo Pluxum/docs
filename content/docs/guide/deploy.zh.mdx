@@ -3,9 +3,18 @@ title: 部署 Pluxum
 description: 使用 Docker Compose、内置 Caddy 或自有反向代理部署 Pluxum，并完成备份与升级。
 ---
 
-Pluxum 以单个 Docker 镜像（`ghcr.io/pluxum/pluxum`）运行，将 React Router SSR、Hono API 与模块运行时整合在同一个 Node 进程内，配合 PostgreSQL 与 Valkey 使用。
+Pluxum 以单个多架构（`linux/amd64` 与 `linux/arm64`）Docker 镜像（`ghcr.io/pluxum/pluxum`）运行，将 React Router SSR、Hono API 与模块运行时整合在同一个 Node 进程内，配合 PostgreSQL 与 Valkey 使用。
 
-**环境要求：** 一台安装了 Docker Compose 的 Linux 主机以及域名（登录 Cookie 启用 `Secure`，必须通过 HTTPS 访问）。默认开箱支持邮箱/密码注册登录，OIDC 为可选项。
+**环境要求：** 一台安装了 Docker Compose 的 Linux 主机（`amd64` 或 `arm64`）以及域名（生产环境登录 Cookie 启用 `Secure`，须通过 HTTPS 访问）。默认开箱支持邮箱/密码注册登录，OIDC 为可选项。
+
+> 只是想在本地 5 分钟试玩，不想配域名和 `.env`？直接执行：
+>
+> ```sh
+> curl -fsSLO https://raw.githubusercontent.com/Pluxum/pluxum/main/compose.local.yaml
+> docker compose -f compose.local.yaml up -d
+> ```
+>
+> 启动后打开 `http://localhost:3000/admin` 即可按提示创建首个管理员账号。
 
 ## 1. 准备配置
 
@@ -22,6 +31,7 @@ curl -fsSL https://raw.githubusercontent.com/Pluxum/pluxum/main/.env.example -o 
 | `PLUXUM_DOMAIN` | 是 | 论坛对外访问域名（须配置 HTTPS）。 |
 | `POSTGRES_PASSWORD` | 是 | PostgreSQL 随机密码（可用 `openssl rand -hex 24` 生成）。 |
 | `FORUM_ADMIN_SUBJECTS` | 否 | 逗号分隔的 OIDC `sub`，登录时自动授予管理员角色。 |
+| `FORUM_ADMIN_EMAILS` | 否 | 逗号分隔的管理员邮箱，注册并验证邮箱后自动授予管理员角色。两项都留空时，首次访问 `/login` 或 `/admin` 会引导注册首个管理员。 |
 | `PLUXUM_STORAGE_S3_*` | 否 | S3 兼容对象存储配置；留空则使用本地磁盘（`/data/storage`）。详见[对象存储](/zh/docs/guide/storage)。 |
 | `PLUXUM_MARKET_URL` | 否 | 模块目录地址，默认 `https://registry.pluxum.dev`，设为 `none` 可关闭。 |
 | `PLUXUM_PUBLIC_MARKET` | 否 | 设为 `true` 向所有访客开放只读 `/market` 模块目录页。 |
@@ -43,7 +53,11 @@ docker compose --profile caddy up -d
 docker compose logs -f pluxum
 ```
 
-## 3. 管理后台（`/admin`）
+## 3. 初始化管理员与管理后台（`/admin`）
+
+在未配置 `FORUM_ADMIN_SUBJECTS` 和 `FORUM_ADMIN_EMAILS` 的全新实例上，直接访问 `https://<PLUXUM_DOMAIN>/admin`（或 `/login`）。Pluxum 检测到当前尚无管理员时，会自动切到**创建管理员账号**引导页，原子化将第一个注册的账号设为管理员，并跳转到 `/admin/site`。
+
+如果在公网部署且希望提前锁定管理员归属，可在首次启动前在 `.env` 中设置 `FORUM_ADMIN_EMAILS`（邮箱密码）或 `FORUM_ADMIN_SUBJECTS`（OIDC）。
 
 管理后台位于 `https://<PLUXUM_DOMAIN>/admin`（需要 `admin.access` 权限）：
 
@@ -62,10 +76,27 @@ docker compose logs -f pluxum
 | `pluxum-data` | 本地上传文件（`/data/storage`）、X25519 私钥环、已安装模块（`/data/plugins`） |
 | `valkey-data` | 登录会话（丢失不影响数据，仅需重新登录） |
 
-请定期备份数据库，并将 `PLUXUM_SECRET_KEY_FILE`（默认 `/data/secret-keyring.json`）**分开妥善保管**——缺少对应私钥将无法解密 `pluxum.secrets`：
+请定期备份数据库和 `pluxum-data`（本地上传与已装模块），并将 `PLUXUM_SECRET_KEY_FILE`（默认 `/data/secret-keyring.json`）**分开妥善保管**——缺少对应私钥将无法解密 `pluxum.secrets`：
 
 ```sh
-docker compose exec -T postgres pg_dump -U pluxum pluxum > pluxum.sql
+# 1. 备份 PostgreSQL
+docker compose exec -T postgres pg_dump -U pluxum -Fc pluxum > pluxum.dump
+
+# 2. 备份上传文件与已安装模块（不含密钥环）
+docker compose exec -T pluxum tar -C /data --exclude=secret-keyring.json -czf - storage plugins > pluxum-data.tar.gz
+
+# 3. 单独导出 X25519 私钥环并存入密码管理器或 KMS
+docker compose exec -T pluxum cat /data/secret-keyring.json > secret-keyring.json
+```
+
+在新主机上恢复：
+
+```sh
+docker compose up -d postgres valkey
+docker compose exec -T postgres pg_restore -U pluxum -d pluxum --clean --if-exists < pluxum.dump
+docker compose run --rm -T --no-deps --entrypoint sh pluxum -c 'tar -C /data -xzf -' < pluxum-data.tar.gz
+docker compose run --rm -T --no-deps --entrypoint sh pluxum -c 'cat > /data/secret-keyring.json && chmod 600 /data/secret-keyring.json' < secret-keyring.json
+docker compose up -d
 ```
 
 ## 5. 升级

@@ -258,9 +258,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <a
+                href={linksConfig.community}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 items-center justify-center rounded-[2px] bg-fd-primary px-4 text-sm font-medium text-fd-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                {isZh ? '在线体验' : 'Live Demo'}
+              </a>
               <Link
                 to={localePath(locale, '/docs/guide/deploy')}
-                className="inline-flex h-9 items-center justify-center rounded-[2px] bg-fd-primary px-4 text-sm font-medium text-fd-primary-foreground hover:opacity-90 transition-opacity"
+                className="inline-flex h-9 items-center justify-center rounded-[2px] border border-fd-border bg-fd-card px-4 text-sm font-medium text-fd-foreground hover:bg-fd-accent transition-colors"
               >
                 {isZh ? '快速部署' : 'Self-host'}
               </Link>

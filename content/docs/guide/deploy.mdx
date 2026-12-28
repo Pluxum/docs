@@ -3,9 +3,18 @@ title: Deploying Pluxum
 description: Run Pluxum with Docker Compose, bundled Caddy or your own reverse proxy, backups, and upgrades.
 ---
 
-Pluxum runs as a single Docker image (`ghcr.io/pluxum/pluxum`) combining React Router SSR, the Hono API, and the module runtime in one Node process, alongside PostgreSQL and Valkey.
+Pluxum runs as a single multi-arch (`linux/amd64` and `linux/arm64`) Docker image (`ghcr.io/pluxum/pluxum`) combining React Router SSR, the Hono API, and the module runtime in one Node process, alongside PostgreSQL and Valkey.
 
-**Requirements:** a Linux host with Docker Compose and a domain (HTTPS is required because sign-in cookies are `Secure`). Email/password sign-up works out of the box; OIDC is optional.
+**Requirements:** a Linux host (`amd64` or `arm64`) with Docker Compose and a domain (HTTPS is required in production because sign-in cookies are `Secure`). Email/password sign-up works out of the box; OIDC is optional.
+
+> Want to try Pluxum locally for 5 minutes without a domain or `.env`? Run:
+>
+> ```sh
+> curl -fsSLO https://raw.githubusercontent.com/Pluxum/pluxum/main/compose.local.yaml
+> docker compose -f compose.local.yaml up -d
+> ```
+>
+> Then open `http://localhost:3000/admin` to create the first administrator account.
 
 ## 1. Configure
 
@@ -22,6 +31,7 @@ Edit `.env`:
 | `PLUXUM_DOMAIN` | Yes | Public domain for the forum (HTTPS required). |
 | `POSTGRES_PASSWORD` | Yes | Random password for PostgreSQL (`openssl rand -hex 24`). |
 | `FORUM_ADMIN_SUBJECTS` | No | Comma-separated OIDC `sub` IDs granted the admin role on sign-in. |
+| `FORUM_ADMIN_EMAILS` | No | Comma-separated email addresses granted the admin role after sign-up/verification. Leave both admin variables empty to let the first registered account claim initial admin in `/login`. |
 | `PLUXUM_STORAGE_S3_*` | No | S3-compatible upload storage. Omit to use local disk (`/data/storage`). See [Object Storage](/docs/guide/storage). |
 | `PLUXUM_MARKET_URL` | No | Module Catalog URL. Defaults to `https://registry.pluxum.dev`; set `none` to disable. |
 | `PLUXUM_PUBLIC_MARKET` | No | Set `true` to expose a public read-only Module Catalog at `/market`. |
@@ -43,7 +53,11 @@ First boot creates schemas and runs module migrations. Watch progress with:
 docker compose logs -f pluxum
 ```
 
-## 3. Administration (`/admin`)
+## 3. Initial Admin & Administration (`/admin`)
+
+On a fresh instance with neither `FORUM_ADMIN_SUBJECTS` nor `FORUM_ADMIN_EMAILS` set, open `https://<PLUXUM_DOMAIN>/admin` (or `/login`). Pluxum detects that no administrator exists yet, switches the sign-in screen to **Create administrator account**, promotes the first registered account atomically, and redirects straight to `/admin/site`.
+
+If you prefer to lock admin assignment in advance on a public server, set `FORUM_ADMIN_EMAILS` (for email/password) or `FORUM_ADMIN_SUBJECTS` (for OIDC) in `.env` before first boot.
 
 Administration lives at `https://<PLUXUM_DOMAIN>/admin` (requires `admin.access`):
 
@@ -62,10 +76,27 @@ Administration lives at `https://<PLUXUM_DOMAIN>/admin` (requires `admin.access`
 | `pluxum-data` | Local uploads (`/data/storage`), X25519 keyring, installed modules (`/data/plugins`) |
 | `valkey-data` | Sign-in sessions (safe to lose; only signs users out) |
 
-Back up PostgreSQL and store `PLUXUM_SECRET_KEY_FILE` (default `/data/secret-keyring.json`) **separately**—rows in `pluxum.secrets` cannot be decrypted without the matching private key:
+Back up PostgreSQL, the `pluxum-data` volume (uploads and installed modules), and store `PLUXUM_SECRET_KEY_FILE` (default `/data/secret-keyring.json`) **separately**—rows in `pluxum.secrets` cannot be decrypted without the matching private key:
 
 ```sh
-docker compose exec -T postgres pg_dump -U pluxum pluxum > pluxum.sql
+# 1. Database dump
+docker compose exec -T postgres pg_dump -U pluxum -Fc pluxum > pluxum.dump
+
+# 2. Uploads and installed modules (excluding the keyring)
+docker compose exec -T pluxum tar -C /data --exclude=secret-keyring.json -czf - storage plugins > pluxum-data.tar.gz
+
+# 3. Export the X25519 keyring separately into your password manager / KMS
+docker compose exec -T pluxum cat /data/secret-keyring.json > secret-keyring.json
+```
+
+To restore onto a clean host:
+
+```sh
+docker compose up -d postgres valkey
+docker compose exec -T postgres pg_restore -U pluxum -d pluxum --clean --if-exists < pluxum.dump
+docker compose run --rm -T --no-deps --entrypoint sh pluxum -c 'tar -C /data -xzf -' < pluxum-data.tar.gz
+docker compose run --rm -T --no-deps --entrypoint sh pluxum -c 'cat > /data/secret-keyring.json && chmod 600 /data/secret-keyring.json' < secret-keyring.json
+docker compose up -d
 ```
 
 ## 5. Upgrade

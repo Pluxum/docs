@@ -46,8 +46,11 @@ export const ExampleConfig = z.object({
 
 如果未注册 `this.ctx.onConfigChange`，配置更新会重启当前模块及其依赖方（启动失败时自动回滚）。使用 `this.ctx.onBeforeDisable(guard)` 可在满足条件时拒绝停用，并返回 `{ code, message }`（HTTP `409`）。
 
-## Action 与 HTTP 路由
+## Action、认证守卫与 HTTP 路由
 
 - **扩展 Action：** `this.api.registerExtAction({ extId, action, method, login, input, output, handle })`（`GET` 请求的输入参数绑定到查询字符串）。
 - **文件下载：** `this.api.registerExtFile({ extId, read })`。
-- **自定义路由：** 注入 `ingress` 并调用 `this.ctx.onDispose(this.ingress.mount(prefix, honoApp))`。
+- **公开源地址：** `this.api.publicOrigin()` 返回站点配置的公开源地址（模块 API `^1.5.0`）。
+- **认证守卫（API `^1.5.0`）：** `this.forum.registerAuthGuard({ id, check, verifyLogin, afterRegister, rollbackRegister })` 可在注册与密码登录阶段接入人机验证、邀请码或两步验证（2FA）。`auth.register` / `auth.login` 插槽内名为 `ext.<id>.<field>` 的表单项会自动汇总到 `context.fields`。
+- **公开内容读取（API `^1.5.0`）：** `this.forum.listCategories`、`listRecentThreads`、`listThreads`、`getThread`、`listReplies` 与 `listRecentPublicPostsByUser`。
+- **自定义路由：** 注入 `ingress` 并调用 `this.ctx.onDispose(this.ingress.mount(scope, honoApp))`。可用作用域包括 `well-known`、`nodeinfo`、`ap`、`mcp`，以及 API `^1.5.0` 新增的 `robots`（`/robots.txt`）和 `sitemap`（`/sitemap.xml`）。

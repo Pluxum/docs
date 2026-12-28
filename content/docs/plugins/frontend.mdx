@@ -28,6 +28,10 @@ Register routes with `defineWebPluginPage({ path, list, detail, aside, panel, na
 - **Two-column pages (`aside: true`)**: render with `SidePanes` from `@pluxum/sdk/web`.
 - **Side panel (`panel: Component`)**: renders a compact column beside any page on wide screens (`useSetSidePanel()`).
 
+## Auth form slots (API `^1.5.0`)
+
+Modules can fill `auth.register` and `auth.login` to place widgets or extra inputs inside the sign-up and sign-in forms on `/login` (e.g., Turnstile widgets, invite code fields, or 2FA inputs). Any `<input>` named `ext.<guardId>.<field>` is automatically extracted by the form action and passed to the matching `registerAuthGuard` contribution.
+
 ## Editor extensions
 
 Lazy-load Tiptap extensions alongside the editor and emit only Markdown supported by the forum renderer:

@@ -1,17 +1,36 @@
 import type { Route } from './+types/plugins';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import { Link, useLocation } from 'react-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath } from '@/lib/i18n';
 import { advisoryBadge } from '@/lib/advisory';
-import { loadRegistryIndex, pickLocalized } from '@/lib/registry';
+import {
+  FALLBACK_INDEX,
+  fetchLiveRegistryIndex,
+  loadRegistryIndex,
+  pickLocalized,
+  type MarketIndex,
+} from '@/lib/registry';
 import { absoluteUrl, appName, getSiteImageUrl, linksConfig } from '@/lib/shared';
 
 export async function loader({ request }: Route.LoaderArgs) {
   const locale = localeFromPathname(new URL(request.url).pathname);
   const { index, live } = await loadRegistryIndex();
   return { locale, index, live };
+}
+
+export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  const locale = localeFromPathname(new URL(request.url).pathname);
+  const liveIndex = await fetchLiveRegistryIndex();
+  if (liveIndex) {
+    return { locale, index: liveIndex, live: true };
+  }
+  try {
+    return await serverLoader();
+  } catch {
+    return { locale, index: FALLBACK_INDEX, live: false };
+  }
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -41,12 +60,28 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function ModuleCatalog({ loaderData }: Route.ComponentProps) {
-  const { index } = loaderData;
+  const [liveIndex, setLiveIndex] = useState<MarketIndex | null>(null);
+  const index =
+    liveIndex && liveIndex.generatedAt >= loaderData.index.generatedAt
+      ? liveIndex
+      : loaderData.index;
   const { pathname } = useLocation();
   const locale = localeFromPathname(pathname);
   const isZh = locale === 'zh';
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+
+  useEffect(() => {
+    let active = true;
+    void fetchLiveRegistryIndex().then((fresh) => {
+      if (active && fresh) {
+        setLiveIndex(fresh);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const categories = useMemo(() => {
     const set = new Set<string>();

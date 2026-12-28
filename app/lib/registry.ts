@@ -121,7 +121,7 @@ const FALLBACK_GUESTBOOK: MarketPluginDetail = {
   },
 };
 
-const FALLBACK_INDEX: MarketIndex = {
+export const FALLBACK_INDEX: MarketIndex = {
   format: 1,
   generatedAt: '2026-12-26T00:00:00.000Z',
   items: [
@@ -142,16 +142,35 @@ const FALLBACK_INDEX: MarketIndex = {
   ],
 };
 
+const LIVE_CACHE_TTL_MS = 60_000;
+
 let indexCache: Promise<{ index: MarketIndex; live: boolean }> | null = null;
 const detailCache = new Map<string, Promise<MarketPluginDetail | null>>();
 
-function registryBaseUrl(): string {
-  return (process.env.PLUXUM_REGISTRY_URL ?? linksConfig.registry).replace(/\/+$/, '');
+let liveIndexEntry: { index: MarketIndex; expiresAt: number } | null = null;
+let liveIndexInflight: Promise<MarketIndex | null> | null = null;
+const livePluginEntries = new Map<string, { plugin: MarketPluginDetail; expiresAt: number }>();
+const livePluginInflight = new Map<string, Promise<LivePluginResult>>();
+
+export type LivePluginResult =
+  | { status: 'ok'; plugin: MarketPluginDetail }
+  | { status: 'not-found' }
+  | { status: 'error' };
+
+function envVar(name: string): string | undefined {
+  if (typeof process !== 'undefined' && process.env) {
+    return process.env[name];
+  }
+  return undefined;
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
+function registryBaseUrl(): string {
+  return (envVar('PLUXUM_REGISTRY_URL') ?? linksConfig.registry).replace(/\/+$/, '');
+}
+
+async function fetchJson<T>(url: string, timeoutMs = 4_000): Promise<T> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 4_000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(url, {
       signal: controller.signal,
@@ -166,10 +185,86 @@ async function fetchJson<T>(url: string): Promise<T> {
   }
 }
 
+export function getCachedLiveRegistryIndex(): MarketIndex | null {
+  if (liveIndexEntry && liveIndexEntry.expiresAt > Date.now()) {
+    return liveIndexEntry.index;
+  }
+  return null;
+}
+
+export async function fetchLiveRegistryIndex(): Promise<MarketIndex | null> {
+  const cached = getCachedLiveRegistryIndex();
+  if (cached) return cached;
+
+  if (!liveIndexInflight) {
+    liveIndexInflight = (async () => {
+      try {
+        const index = await fetchJson<MarketIndex>(`${registryBaseUrl()}/index.json`, 5_000);
+        if (index && Array.isArray(index.items)) {
+          liveIndexEntry = { index, expiresAt: Date.now() + LIVE_CACHE_TTL_MS };
+          return index;
+        }
+      } catch {
+        // Keep prerendered fallback when offline or registry is temporarily unreachable.
+      }
+      return null;
+    })().finally(() => {
+      liveIndexInflight = null;
+    });
+  }
+
+  return liveIndexInflight;
+}
+
+export async function fetchLiveRegistryPlugin(id: string): Promise<LivePluginResult> {
+  const cached = livePluginEntries.get(id);
+  if (cached && cached.expiresAt > Date.now()) {
+    return { status: 'ok', plugin: cached.plugin };
+  }
+
+  const inflight = livePluginInflight.get(id);
+  if (inflight) return inflight;
+
+  const task = (async (): Promise<LivePluginResult> => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5_000);
+    try {
+      const response = await fetch(
+        `${registryBaseUrl()}/plugins/${encodeURIComponent(id)}.json`,
+        {
+          signal: controller.signal,
+          headers: { Accept: 'application/json' },
+        },
+      );
+      if (response.status === 404) {
+        return { status: 'not-found' };
+      }
+      if (!response.ok) {
+        return { status: 'error' };
+      }
+      const plugin = (await response.json()) as MarketPluginDetail;
+      if (plugin && typeof plugin.id === 'string') {
+        livePluginEntries.set(id, { plugin, expiresAt: Date.now() + LIVE_CACHE_TTL_MS });
+        return { status: 'ok', plugin };
+      }
+      return { status: 'error' };
+    } catch {
+      return { status: 'error' };
+    } finally {
+      clearTimeout(timeout);
+    }
+  })().finally(() => {
+    livePluginInflight.delete(id);
+  });
+
+  livePluginInflight.set(id, task);
+  return task;
+}
+
 export async function loadRegistryIndex(): Promise<{ index: MarketIndex; live: boolean }> {
   if (!indexCache) {
     indexCache = (async () => {
-      if (process.env.PLUXUM_REGISTRY_OFFLINE === '1') {
+      if (envVar('PLUXUM_REGISTRY_OFFLINE') === '1') {
         return { index: FALLBACK_INDEX, live: false };
       }
       try {

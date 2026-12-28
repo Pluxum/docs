@@ -1,11 +1,17 @@
 import type { Route } from './+types/home';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import { Link, useLocation } from 'react-router';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath, type Locale } from '@/lib/i18n';
 import { advisoryBadge } from '@/lib/advisory';
-import { loadRegistryIndex, pickLocalized } from '@/lib/registry';
+import {
+  fetchLiveRegistryIndex,
+  getCachedLiveRegistryIndex,
+  loadRegistryIndex,
+  pickLocalized,
+  type MarketEntry,
+} from '@/lib/registry';
 import { absoluteUrl, appName, getSiteImageUrl, linksConfig } from '@/lib/shared';
 import { PluxumPreview } from '@/components/home/pluxum-preview';
 import {
@@ -62,6 +68,18 @@ export async function loader({ request }: Route.LoaderArgs) {
     locale,
     modules: index.items.slice(0, 6),
   };
+}
+
+export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  const locale = localeFromPathname(new URL(request.url).pathname);
+  const cached = getCachedLiveRegistryIndex();
+  if (cached) {
+    return {
+      locale,
+      modules: cached.items.slice(0, 6),
+    };
+  }
+  return await serverLoader();
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -123,11 +141,24 @@ interface FeatureRow {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { modules } = loaderData;
+  const [liveModules, setLiveModules] = useState<MarketEntry[] | null>(null);
+  const modules = liveModules ?? loaderData.modules;
   const { pathname } = useLocation();
   const locale = localeFromPathname(pathname);
   const isZh = locale === 'zh';
   const [tab, setTab] = useState<'deploy' | 'module'>('deploy');
+
+  useEffect(() => {
+    let active = true;
+    void fetchLiveRegistryIndex().then((fresh) => {
+      if (active && fresh) {
+        setLiveModules(fresh.items.slice(0, 6));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const features: FeatureRow[] = isZh
     ? [

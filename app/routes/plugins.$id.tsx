@@ -1,10 +1,16 @@
 import type { Route } from './+types/plugins.$id';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import { Link, useLocation } from 'react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { baseOptions } from '@/lib/layout.shared';
 import { localeFromPathname, localePath } from '@/lib/i18n';
-import { formatBytes, loadRegistryPlugin, pickLocalized } from '@/lib/registry';
+import {
+  fetchLiveRegistryPlugin,
+  formatBytes,
+  loadRegistryPlugin,
+  pickLocalized,
+  type MarketPluginDetail,
+} from '@/lib/registry';
 import { advisoryBadge } from '@/lib/advisory';
 import { absoluteUrl, appName, getSiteImageUrl } from '@/lib/shared';
 
@@ -16,6 +22,23 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Response('Module not found', { status: 404 });
   }
   return { locale, plugin };
+}
+
+export async function clientLoader({ params, request, serverLoader }: Route.ClientLoaderArgs) {
+  const locale = localeFromPathname(new URL(request.url).pathname);
+  const id = params.id ?? '';
+  const live = await fetchLiveRegistryPlugin(id);
+  if (live.status === 'ok') {
+    return { locale, plugin: live.plugin };
+  }
+  if (live.status === 'not-found') {
+    throw new Response('Module not found', { status: 404 });
+  }
+  try {
+    return await serverLoader();
+  } catch {
+    throw new Response('Module not found', { status: 404 });
+  }
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -47,11 +70,24 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function ModuleDetail({ loaderData }: Route.ComponentProps) {
-  const { plugin } = loaderData;
+  const [livePlugin, setLivePlugin] = useState<MarketPluginDetail | null>(null);
+  const plugin = livePlugin?.id === loaderData.plugin.id ? livePlugin : loaderData.plugin;
   const { pathname } = useLocation();
   const locale = localeFromPathname(pathname);
   const isZh = locale === 'zh';
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void fetchLiveRegistryPlugin(loaderData.plugin.id).then((res) => {
+      if (active && res.status === 'ok') {
+        setLivePlugin(res.plugin);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [loaderData.plugin.id]);
 
   const title = pickLocalized(plugin.title, locale, plugin.id);
 
